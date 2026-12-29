@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T7 Leverage and APV</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<main>
+<h1>T7 Leverage and APV: solutions</h1>
+<p class="lede">Solve the cards first. Tap a question to open its solution. Sources: T3-p21 = slide deck 3, slide 21; S = lecture summary; TUT = tutorial; Z8 = student summary for week 8. All answers were worked out by Claude, there is no official key.</p>
+<div class="toc"><a href="#EX53">EX53</a><a href="#EX54">EX54</a></div>
+<section id="EX53"><h2><small>EX53</small>Leverage: return on property and return on equity</h2><p class="src">Sources: T7-p14, T7-p15, T7-p06, S7-p01</p>
+<div class="fo"><p>RE = RA + (RA − RD) × <span class="fr"><span>D</span><span>E</span></span></p><p>RA = RD × <span class="fr"><span>D</span><span>V</span></span> + RE × <span class="fr"><span>E</span><span>V</span></span></p></div>
+<p class="bg">RA = RD × D/V + RE × E/V, or RE = RA + (RA − RD) × D/E. "Lends from a bank" in the exam means borrows.</p>
+<details><summary>#531 · WS 2023/24 Q23</summary>
+<p class="q"><b>Question:</b> A property is being acquired by an investor today for €6,000,000. The investor lends €4,000,000 from a bank for 6% and invests €2,000,000 on his own. Which return would the investor require for this property if he expects a first year return on equity (cash-on-cash return) of 12%?</p>
+<p class="ans">a) 8%</p>
+<ol><li>RA = RD × <span class="fr"><span>D</span><span>V</span></span> + RE × <span class="fr"><span>E</span><span>V</span></span></li><li>RA = 6% × <span class="fr"><span>4,000,000</span><span>6,000,000</span></span> + 12% × <span class="fr"><span>2,000,000</span><span>6,000,000</span></span> = 4% + 4% = 8%</li></ol>
+<p class="why"><b>Why:</b> Property return = average of debt and equity return, weighted by capital [T7-p14]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>9%: the two returns are averaged without weights</li><li>4%: the return for the bank is left out</li><li>10%: the weights of debt and equity are swapped</li></ul></div>
+</details>
+<details><summary>#532 · SS 2024 Q20, SS 2026 Q24</summary>
+<p class="q"><b>Question:</b> A property is being acquired by an investor today for €8,000,000. The investor requires a return for this property of 16%. The investor lends €6,000,000 from a bank for 4% and invests the rest from her own capital. Which return on her equity (cash-on-cash return) can the investor expect?</p>
+<p class="ans">a) 52%</p>
+<ol><li>RE = RA + (RA − RD) × <span class="fr"><span>D</span><span>E</span></span> = 16% + (16% − 4%) × <span class="fr"><span>6,000,000</span><span>2,000,000</span></span> = 52%</li><li>Check: <span class="fr"><span>1,280,000 − 240,000</span><span>2,000,000</span></span> = 52%</li></ol>
+<p class="why"><b>Why:</b> RE = RA + (RA − RD) × D/E, with D/E = 6m / 2m = 3 [T7-p14]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>28%: the leverage D/E is taken as 1</li><li>25%: D/V is used instead of D/E</li><li>64%: the interest to the bank is not subtracted</li></ul></div>
+</details>
+</section>
+<section id="EX54"><h2><small>EX54</small>Adjusted present value of a partly debt-financed project</h2><p class="src">Sources: S7-p03, T7-p22, T7-p25, T7-p26</p>
+<div class="fo"><p>APV = <span class="fr"><span>CF</span><span>RA</span></span> − investment + D × Tc</p></div>
+<p class="bg">APV = NPV with all-equity financing + PV of the interest tax shield (D × Tc for perpetual debt). The debt interest rate cancels out.</p>
+<details><summary>#541 · WS 2023/24 Q24</summary>
+<p class="q"><b>Question:</b> You are considering an investment opportunity. Its initial investment is €2,000,000 and the expected cash inflow is €150,000 a year in perpetuity. The opportunity cost of capital with all-equity financing is 8%, and the project allows the firm to borrow at 5%. The tax rate is 35%. Assume the project will be partly financed with €1,200,000 of debt and that the debt amount is to be fixed and perpetual. Calculate this project&#x27;s value.</p>
+<p class="ans">a) 295,000 EUR</p>
+<ol><li>NPV without debt = <span class="fr"><span>150,000</span><span>8%</span></span> − 2,000,000 = −125,000</li><li>Tax shield = <span class="fr"><span>1,200,000 × 5% × 35%</span><span>5%</span></span> = 1,200,000 × 35% = 420,000</li><li>APV = −125,000 + 420,000 = 295,000 EUR</li></ol>
+<p class="why"><b>Why:</b> APV = NPV without debt + tax shield (debt × tax rate) [S7-p03, T7-p22]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>-125,000 EUR: the tax shield is left out</li><li>-104,000 EUR: only the tax shield of one year is added</li><li>137,500 EUR: the tax shield is discounted at 8% instead of 5%</li></ul></div>
+<p class="ck"><b>Check:</b> If value means before subtracting the investment, it would be 2,295,000 EUR.</p>
+</details>
+</section>
+</main>
+</body>
+</html>

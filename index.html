@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Seminar Real Estate — Study App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sem RE">
+<meta name="theme-color" content="#2563eb">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0f2f5; color: #1c1e21;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .app { max-width: 560px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 18px 0 22px; }
+  header h1 { font-size: 1.45rem; }
+  header p { color: #65676b; font-size: 0.85rem; margin-top: 5px; }
+  .hero { display: block; text-decoration: none; color: #fff;
+    background: #2563eb;
+    border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    padding: 20px; margin-bottom: 14px; }
+  .hero .big { font-size: 1.1rem; font-weight: 700; }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.07em;
+    color: #65676b; margin: 20px 0 10px 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    padding: 14px; text-decoration: none; color: #1c1e21; display: flex;
+    flex-direction: column; gap: 4px; min-height: 64px; }
+  .tile:active { opacity: 0.7; }
+  .tile .name { font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
+  footer { text-align: center; color: #65676b; font-size: 0.75rem; padding: 20px 0 24px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>&#127891; Seminar Real Estate</h1><p>Klausurvorbereitung &middot; offline verf&uuml;gbar</p></header>
+  <h2>Flashcards</h2>
+  <div class="grid">
+    <a class="tile" href="Flashcards/T1_Market_and_cycles.html"><span class="name">T1 Market and cycles</span></a>
+    <a class="tile" href="Flashcards/T2_Capital_market_REIT_MBS.html"><span class="name">T2 Capital market, REIT, MBS</span></a>
+    <a class="tile" href="Flashcards/T3_Time_value_loans_pro_forma.html"><span class="name">T3 Time value, loans, pro forma</span></a>
+    <a class="tile" href="Flashcards/T4_Risk_return_CAPM.html"><span class="name">T4 Risk, return, CAPM</span></a>
+    <a class="tile" href="Flashcards/T5_Cash_flow_and_tax.html"><span class="name">T5 Cash flow and tax</span></a>
+    <a class="tile" href="Flashcards/T6_Joint_venture.html"><span class="name">T6 Joint venture</span></a>
+    <a class="tile" href="Flashcards/T7_Leverage_and_APV.html"><span class="name">T7 Leverage and APV</span></a>
+    <a class="tile" href="Flashcards/T8_Regression.html"><span class="name">T8 Regression (slides still to come)</span></a>
+  </div>
+  <h2>Solutions</h2>
+  <div class="grid">
+    <a class="tile" href="Solutions/T1_Market_and_cycles.html"><span class="name">T1 Market and cycles</span></a>
+    <a class="tile" href="Solutions/T2_Capital_market_REIT_MBS.html"><span class="name">T2 Capital market, REIT, MBS</span></a>
+    <a class="tile" href="Solutions/T3_Time_value_loans_pro_forma.html"><span class="name">T3 Time value, loans, pro forma</span></a>
+    <a class="tile" href="Solutions/T4_Risk_return_CAPM.html"><span class="name">T4 Risk, return, CAPM</span></a>
+    <a class="tile" href="Solutions/T5_Cash_flow_and_tax.html"><span class="name">T5 Cash flow and tax</span></a>
+    <a class="tile" href="Solutions/T6_Joint_venture.html"><span class="name">T6 Joint venture</span></a>
+    <a class="tile" href="Solutions/T7_Leverage_and_APV.html"><span class="name">T7 Leverage and APV</span></a>
+    <a class="tile" href="Solutions/T8_Regression.html"><span class="name">T8 Regression (slides still to come)</span></a>
+  </div>
+  <footer id="swStatus">Seminar Real Estate Study App</footer>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    document.getElementById('swStatus').textContent = 'Offline-Modus aktiv.';
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

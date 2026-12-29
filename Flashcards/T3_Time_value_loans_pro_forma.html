@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T3 Time value, loans, pro forma</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card-bg: #ffffff;
+    --text: #1c1e21;
+    --muted: #65676b;
+    --accent: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --radius: 14px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .app { max-width: 560px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 12px 0 20px; }
+  header h1 { font-size: 1.4rem; }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* ---------- Box overview ---------- */
+  .boxes { display: flex; flex-direction: column; gap: 10px; }
+  .box {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .box:active { border-color: var(--accent); }
+  .box[disabled] { opacity: 0.45; cursor: default; }
+  .box-badge {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 1.05rem;
+  }
+  .box-info { flex: 1; }
+  .box-info .name { font-weight: 600; }
+  .box-info .desc { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  .box-count { font-weight: 700; font-size: 1.1rem; color: var(--muted); }
+
+  .train-all {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .train-all:active { opacity: 0.85; }
+  .train-all[disabled] { background: #9db4dd; cursor: default; }
+
+  .reset {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- Training ---------- */
+  .training { display: none; }
+  .training.active { display: block; }
+  .overview.hidden { display: none; }
+
+  .progressbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 0.85rem; color: var(--muted);
+  }
+  .back-btn {
+    border: none; background: none; color: var(--accent);
+    font-size: 0.9rem; cursor: pointer; padding: 6px 0; font-weight: 600;
+  }
+
+  .flip-scene { perspective: 1200px; }
+  .flip-card {
+    display: grid;
+    width: 100%;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  /* Beide Seiten liegen in derselben Grid-Zelle -> die Karte wird
+     automatisch so hoch wie die höhere Seite, kein Scrollen nötig. */
+  .face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .q-text { font-size: 0.95rem; line-height: 1.45; margin-bottom: 12px; }
+  .options { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .options li {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .options li.correct {
+    background: #dcfce7;
+    border: 1.5px solid var(--green);
+    font-weight: 600;
+  }
+  .tap-hint {
+    margin-top: auto; padding-top: 14px;
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+  }
+  .explanation {
+    margin-top: 12px; font-size: 0.85rem; color: var(--muted);
+    line-height: 1.4; border-top: 1px solid var(--bg); padding-top: 10px;
+  }
+  .verify-note {
+    margin-top: 8px; font-size: 0.75rem; color: var(--amber); font-style: italic;
+  }
+
+  .judge {
+    display: none;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .judge.visible { display: flex; }
+  .judge button {
+    flex: 1; padding: 14px; border: none; border-radius: var(--radius);
+    font-size: 0.95rem; font-weight: 600; color: #fff; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .judge .no { background: var(--red); }
+  .judge .yes { background: var(--green); }
+  .judge button:active { opacity: 0.85; }
+
+  .card-meta {
+    text-align: center; margin-top: 12px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  /* ---------- Done screen ---------- */
+  .done {
+    display: none;
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 32px 20px; text-align: center;
+  }
+  .done.visible { display: block; }
+  .done h2 { margin-bottom: 8px; }
+  .done p { color: var(--muted); margin-bottom: 18px; }
+  .done button {
+    padding: 12px 24px; border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<div class="app">
+
+  <!-- ================= OVERVIEW ================= -->
+  <div id="overview" class="overview">
+    <header>
+      <h1>&#127891; T3 Time value, loans, pro forma</h1>
+      <p>Leitner-System &middot; Karte antippen zum Umdrehen</p>
+    </header>
+    <div class="boxes" id="boxList"></div>
+    <button class="train-all" id="trainAllBtn">Alle Karten trainieren</button>
+    <button class="reset" id="resetBtn">Fortschritt zur&uuml;cksetzen</button>
+  </div>
+
+  <!-- ================= TRAINING ================= -->
+  <div id="training" class="training">
+    <div class="progressbar">
+      <button class="back-btn" id="backBtn">&larr; &Uuml;bersicht</button>
+      <span id="progressText"></span>
+    </div>
+
+    <div class="flip-scene">
+      <div class="flip-card" id="flipCard">
+        <div class="face front">
+          <div class="face-label">Frage</div>
+          <div class="q-text" id="qFront"></div>
+          <ul class="options" id="optsFront"></ul>
+          <div class="tap-hint">&#128070; Tippen f&uuml;r die L&ouml;sung</div>
+        </div>
+        <div class="face back">
+          <div class="face-label">L&ouml;sung</div>
+          <div class="q-text" id="qBack"></div>
+          <ul class="options" id="optsBack"></ul>
+          <div class="explanation" id="explanation"></div>
+          <div class="verify-note" id="verifyNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="judge" id="judgeBtns">
+      <button class="no" id="btnNo">&#10060; Nicht gewusst</button>
+      <button class="yes" id="btnYes">&#9989; Gewusst</button>
+    </div>
+    <div class="card-meta" id="cardMeta"></div>
+
+    <div class="done" id="doneScreen">
+      <h2>&#127881; Fertig!</h2>
+      <p id="doneStats"></p>
+      <button id="doneBackBtn">Zur &Uuml;bersicht</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   KARTEN-DATEN
+   Neue Karte hinzufügen: einen Block wie unten kopieren und anpassen.
+   - id:       eindeutige Nummer (nicht wiederverwenden!)
+   - question: der Fragetext
+   - options:  Antwortmöglichkeiten (leeres Array [] für offene Fragen)
+   - answer:   Index der richtigen Option (0 = a, 1 = b, 2 = c, 3 = d)
+               oder bei offenen Fragen der Lösungstext als String
+   - explanation: optionale Erklärung (erscheint auf der Rückseite)
+   ===================================================================== */
+const CARDS = [
+  {"id": 181, "question": "Which formula can be used to calculate the present value (PV) of the depicted cash flow stream? (r = cost of capital for one period) Cash flow: periods 1 to 3: 0; periods 4 to 7: CF each.", "options": ["CF/r × ([1 − 1/(1+r)⁷] − [1 − 1/(1+r)³])", "sum over t=1..7 of CF/(1+r)⁻ᵗ", "CF/r × (1 − 1/(1+r)⁷)", "sum over t=4..7 of CF/(1+r)⁻ᵗ"], "answer": 0, "explanation": "SOLUTION: ① PV of payments 1 to 7 = CF / r × (1 − 1 / (1 + r)⁷). ② PV of payments 1 to 3 = CF / r × (1 − 1 / (1 + r)³). ③ The difference leaves payments 4 to 7. The two sum formulas have a negative exponent, so they compound instead of discounting. ▪ WHY: Annuity over 7 periods minus annuity over 3 leaves the payments in 4 to 7 [T3-p21] ▪ ASKED IN: SS 2023 Q9, SS 2025 Q12, WS 2025/26 Q16. More: Solutions T3, EX18."},
+  {"id": 191, "question": "Which formula can be used to calculate the present value of a growing annuity? (CF = cash flow, r = cost of capital for one period, T = number of periods, g = growth rate)", "options": ["CF/r × (1 + (1-g)ᵀ/(1+r)ᵀ)", "CF/(r-g) − CF × (1+g)ᵀ / ((r-g) × (1+r)ᵀ)", "CF/(r+g) × (1 − (1-g)ᵀ/(1+r)ᵀ)", "CF/(r+g) − CF × (1+g)ᵀ / ((r+g) × (1+r)ᵀ)"], "answer": 1, "explanation": "SOLUTION: ① PV = CF / (r − g) × (1 − (1 + g)ᵀ / (1 + r)ᵀ). ② Multiplied out: PV = CF / (r − g) − CF × (1 + g)ᵀ / ((r − g) × (1 + r)ᵀ). ▪ WHY: This is the growing annuity formula, multiplied out [T3-p27] ▪ ASKED IN: SS 2022 Q3. More: Solutions T3, EX19."},
+  {"id": 201, "question": "Internal Rate of Return (IRR): Which of the following statements concerning the IRR is not correct?", "options": ["The IRR is the rate of return of a project which makes the net present value (NPV) > 0.", "The IRR is the return of per dollar investment, taking into account the time value of money.", "The IRR is usually expressed as % per year.", "A project should be accepted if the IRR is higher than the required rate of return."], "answer": 0, "explanation": "WHY: The IRR makes the NPV exactly zero, not greater than zero [T3-p39] ▪ ASKED IN: SS 2023 Q10, SS 2025 Q13. More: Solutions T3, EX20."},
+  {"id": 211, "question": "How can the Property before tax cash flow (PBTCF) be obtained? Choose the correct solution for the placeholder numbers 1-4. Scheme: PGI; minus [1]; [2] Other Income; [3] EGI; minus OE; = NOI; minus [4]; = PBTCF.", "options": ["1: Operating costs (OC), 2: +, 3: -, 4: Late rent payments (LRP)", "1: Vacancy Allowance (VA), 2: +, 3: =, 4: Capital improvement expenses (Capex)", "1: Operating Expenses for damage (OED), 2: +, 3: =, 4: Tax payments (TP)", "1: Mortgage payments (MP), 2: -, 3: +, 4: Hereditary lease expenses (HLE)"], "answer": 1, "explanation": "WHY: PGI − vacancy + other income = EGI; EGI − OE = NOI; NOI − capex = PBTCF [S3-p03, T3-p44] ▪ ASKED IN: SS 2023 Q5, WS 2024/25 Q7, SS 2025 Q7, WS 2025/26 Q10. More: Solutions T3, EX21."},
+  {"id": 221, "question": "A property is expected to produce a constant net operating income (NOI) of 55,000$ per year in perpetuity. An investor interested in purchasing the property plans to hold it for 20 years. The investor assumes the property doubles in value (100% appreciation) over this period. The discount rate is 7%. Calculate the maximum price an investor should be willing to pay for the property! ✏️ Calculate first, then compare.", "options": ["582,670.78 $", "1,205,953.26 $", "785,714.29 $", "988,757.79 $"], "answer": 1, "explanation": "SOLUTION: ① Set the NPV to zero: P = 55,000 × AF + 2 × P / 1.07²⁰. ② Annuity factor AF = 1 / 0.07 × (1 − 1 / 1.07²⁰) = 10.594014. ③ Solve for P: P = 55,000 × 10.594014 / (1 − 2 / 1.07²⁰) = 582,670.78 / 0.483162 = 1,205,953.26 $. ▪ WHY: NPV = 0: price = PV of NOI + PV of resale, with resale = 2 × price [T3-p36, T3-p21] ▪ TYPICAL MISTAKES: a) the resale is left out; c) NOI / r is used, so the change in value is ignored; d) the resale is valued as 2 × NOI / r instead of 2 × price. ▪ ASKED IN: SS 2023 Q24, SS 2025 Q31. More: Solutions T3, EX22."},
+  {"id": 222, "question": "You would like to invest in a multi-family home that is expected to produce a constant net operating income (NOI) of €100,000 per year in perpetuity. You plan to hold it for 10 years and expect the property to appreciate by 25%. The discount rate is 10%. What is the maximum price that you should be willing to pay for the property? ✏️ Calculate first, then compare.", "options": ["1,096,385.82 EUR", "1,186,047.56 EUR", "1,000,000.00 EUR", "614,456.71 EUR"], "answer": 1, "explanation": "SOLUTION: ① Set the NPV to zero: P = 100,000 × AF + 1.25 × P / 1.10¹⁰. ② Annuity factor AF = 1 / 0.10 × (1 − 1 / 1.10¹⁰) = 6.144567. ③ Solve for P: P = 100,000 × 6.144567 / (1 − 1.25 / 1.10¹⁰) = 614,456.71 / 0.518071 = 1,186,047.56 EUR. ▪ WHY: NPV = 0: price = PV of NOI + PV of resale, with resale = 1.25 × price [T3-p36, T3-p21] ▪ TYPICAL MISTAKES: a) the resale is valued as 1.25 × NOI / r instead of 1.25 × price; c) NOI / r is used, so the change in value is ignored; d) the resale is left out. ▪ ASKED IN: WS 2023/24 Q11. More: Solutions T3, EX22."},
+  {"id": 223, "question": "You would like to invest in a multi-family home that is expected to produce a constant net operating income (NOI) of €125,000 per year in perpetuity. You plan to hold it for 7 years and expect the property to lose 10% of its value over this time. The discount rate is 6%. What is the maximum price that you should be willing to pay for the property? ✏️ Calculate first, then compare.", "options": ["1,944,779.77 EUR", "697,797.68 EUR", "1,738,199.32 EUR", "2,083,333.33 EUR"], "answer": 2, "explanation": "SOLUTION: ① Set the NPV to zero: P = 125,000 × AF + 0.9 × P / 1.06⁷. ② Annuity factor AF = 1 / 0.06 × (1 − 1 / 1.06⁷) = 5.582381. ③ Solve for P: P = 125,000 × 5.582381 / (1 − 0.9 / 1.06⁷) = 697,797.68 / 0.401449 = 1,738,199.32 EUR. ▪ WHY: NPV = 0: price = PV of NOI + PV of resale, with resale = 0.9 × price [T3-p36, T3-p21] ▪ TYPICAL MISTAKES: a) the resale is valued as 0.9 × NOI / r instead of 0.9 × price; b) the resale is left out; d) NOI / r is used, so the change in value is ignored. ▪ ASKED IN: SS 2024 Q9, SS 2026 Q13. More: Solutions T3, EX22."},
+  {"id": 224, "question": "Consider a property that is expected to produce a constant net operating income (NOI) of $150,000 per year in perpetuity. An investor who is considering purchasing the property plans to hold it for 10 years. The investor expects the property to appreciate by 100% (double in value) over this period. The discount rate is 15%. What is the maximum price an investor should be willing to pay for the property? ✏️ Calculate first, then compare.", "options": ["1,000,000.00 $", "1,247,184.71 $", "1,488,864.23 $", "752,815.29 $"], "answer": 2, "explanation": "SOLUTION: ① Set the NPV to zero: P = 150,000 × AF + 2 × P / 1.15¹⁰. ② Annuity factor AF = 1 / 0.15 × (1 − 1 / 1.15¹⁰) = 5.018769. ③ Solve for P: P = 150,000 × 5.018769 / (1 − 2 / 1.15¹⁰) = 752,815.29 / 0.505631 = 1,488,864.23 $. ▪ WHY: NPV = 0: price = PV of NOI + PV of resale, with resale = 2 × price [T3-p36, TUT1:4-4] ▪ TYPICAL MISTAKES: a) NOI / r is used, so the change in value is ignored; b) the resale is valued as 2 × NOI / r instead of 2 × price; d) the resale is left out. ▪ ASKED IN: SS 2022 Q13. More: Solutions T3, EX22."},
+  {"id": 231, "question": "Tenant A agrees to pay 750$ rent every month (rent will be paid at the beginning of each month) for the next 5.5 years. Calculate the present value of the rent assuming a 6% nominal annual discount rate. ✏️ Calculate first, then compare.", "options": ["42,072.73 $", "49,500.00 $", "41,129.81 $", "42,283.10 $"], "answer": 3, "explanation": "SOLUTION: ① Monthly rate = 6% / 12 = 0.5000%, number of rents = 66. ② Annuity factor = (1 − 1 / 1.005000⁶⁶) / 0.005000 = 56.096976. ③ Rent in advance: PV = 750 × 56.096976 × 1.005000 = 42,283.10 $. ▪ WHY: Annuity of 66 rents at 0.5%, times 1.005 because rent is paid in advance [T3-p21, TUT1:4-1] ▪ TYPICAL MISTAKES: a) rent is treated as paid at the end of the month; b) the rents are added up without discounting; c) one yearly payment is used instead of monthly payments. ▪ ASKED IN: SS 2023 Q19, SS 2025 Q26. More: Solutions T3, EX23."},
+  {"id": 232, "question": "A tenant offers to sign a lease paying a rent of 1,100 EUR per month, in advance (i.e., the rent will be paid at the beginning of each month), for 5 years. At 8% nominal annual interest compounded monthly, what is the present value of this lease? ✏️ Calculate first, then compare.", "options": ["54,250.28 EUR", "52,703.77 EUR", "66,000.00 EUR", "54,611.95 EUR"], "answer": 3, "explanation": "SOLUTION: ① Monthly rate = 8% / 12 = 0.6667%, number of rents = 60. ② Annuity factor = (1 − 1 / 1.006667⁶⁰) / 0.006667 = 49.318433. ③ Rent in advance: PV = 1,100 × 49.318433 × 1.006667 = 54,611.95 EUR. ▪ WHY: Annuity of 60 rents at 8%/12, times (1 + 8%/12) for payment in advance [T3-p21, TUT1:4-1] ▪ TYPICAL MISTAKES: a) rent is treated as paid at the end of the month; b) one yearly payment is used instead of monthly payments; c) the rents are added up without discounting. ▪ ASKED IN: SS 2022 Q15. More: Solutions T3, EX23."},
+  {"id": 241, "question": "You start your studies in civil engineering and want to rent a flat in Munich next to the university for €1,500 per month. For this flat you would have to pay the rent at the beginning of each month. Another option is to stay with your parents who would expect you to pay €6,000 annually at the end of each year for your room. What is the difference in the Present Values of both arrangements when you assume a five year rent period and nominal annual interest rate of 6%? ✏️ Calculate first, then compare.", "options": ["52,702.10 EUR", "50,548.37 EUR", "51,185.65 EUR", "52,314.16 EUR"], "answer": 0, "explanation": "SOLUTION: ① Flat: 1,500 × 51.725561 × 1.005 = 77,976.28 (60 months at 0.5%, in advance). ② Parents: 6,000 × 4.212364 = 25,274.18 (5 years at 6%, year end). ③ Difference = 77,976.28 − 25,274.18 = 52,702.10 EUR. ▪ WHY: Flat: annuity at 6%/12, in advance. Parents: annuity at 6%, year end [T3-p21, TUT1:4-1] ▪ TYPICAL MISTAKES: b) 12 × 1,500 = 18,000 is treated as one payment at year end; c) the parents' rent is treated as paid in advance, too; d) the monthly rent is treated as paid at the end of the month. ▪ ⚠️ CHECK: With the effective annual rate for the parents the result would be 52,817.04 EUR. ▪ ASKED IN: WS 2023/24 Q12. More: Solutions T3, EX24."},
+  {"id": 242, "question": "You have two investment opportunities: You can either buy flat A, which you can rent out for €1,500 per month. The rent would be paid at the end of each month. Or you can buy flat B, which is rented for € 18,000 annually and the rent being paid at the beginning of the year. What is the difference in the Present Values of both arrangements when you assume a ten year investment period and nominal annual interest rate of 4%? ✏️ Calculate first, then compare.", "options": ["3,680.71 EUR (flat B is higher)", "2,159.14 EUR (flat A is higher)", "3,186.86 EUR (flat B is higher)", "0.00 EUR (both pay 18,000 EUR a year)"], "answer": 0, "explanation": "SOLUTION: ① Flat A: 1,500 × 98.770175 = 148,155.26 (120 months at 4%/12, month end). ② Flat B: 18,000 × 8.110896 × 1.04 = 151,835.97 (10 years at 4%, in advance). ③ Difference = 151,835.97 − 148,155.26 = 3,680.71 EUR. ▪ WHY: Flat A: annuity at 4%/12. Flat B: annuity at 4%, times 1.04 (in advance) [T3-p21, TUT1:4-1] ▪ TYPICAL MISTAKES: b) the yearly rent is treated as paid at year end; c) flat A is treated as paid in advance, too; d) the timing of the payments is ignored. ▪ ⚠️ CHECK: With the effective annual rate for flat B the result would be 3,229.61 EUR. ▪ ASKED IN: SS 2024 Q10, SS 2026 Q14. More: Solutions T3, EX24."},
+  {"id": 251, "question": "An office complex consists of 200 units of which 10% are vacant at any given time. The monthly rent per unit is 1,500$. The operating expenses are 3,000$ per year for each occupied unit. Rents and expenses are expected to grow at 3% per year, the required return is 8.5% and the building value is expected to remain a constant multiple of its net income. Calculate the net present value (NPV) of the deal if the property is purchased for 35,000,000$. ✏️ Calculate first, then compare.", "options": ["14,090,909.09 $", "13,000,000.00 $", "19,545,454.55 $", "-3,235,294.12 $"], "answer": 0, "explanation": "SOLUTION: ① Occupied units = 200 × 90% = 180. ② NOI = 180 × (1,500 × 12 − 3,000) = 2,700,000. ③ Value = 2,700,000 / (8.5% − 3%) = 49,090,909.09. ④ NPV = 49,090,909.09 − 35,000,000 = 14,090,909.09 $. ▪ WHY: Growing perpetuity: NOI / (8.5% − 3%), then minus the price [T3-p15, T3-p36] ▪ TYPICAL MISTAKES: b) operating expenses are charged for the vacant units, too; c) the 10% vacancy is ignored; d) the growth of 3% is ignored. ▪ ASKED IN: SS 2023 Q20, SS 2025 Q27. More: Solutions T3, EX25."},
+  {"id": 252, "question": "An apartment building can be well represented as producing net rent of 10 EUR/m2 annually in arrears, with expected annual growth over the long run of 2% per year. Use the constant growth perpetuity formula to estimate the apartment building's value (per m2) if the required annual expected total return from the investment is 12%. ✏️ Calculate first, then compare.", "options": ["100.00 EUR per m2", "83.33 EUR per m2", "71.43 EUR per m2", "102.00 EUR per m2"], "answer": 0, "explanation": "SOLUTION: ① Value = CF / (r − g) = 10 / (12% − 2%) = 100 EUR per m2. ▪ WHY: Growing perpetuity: 10 / (12% − 2%) [T3-p15] ▪ TYPICAL MISTAKES: b) the growth of 2% is ignored; c) growth is added to the return instead of subtracted; d) the first rent is already increased by 2%. ▪ ASKED IN: SS 2021 Q9. More: Solutions T3, EX25."},
+  {"id": 261, "question": "Suppose a certain property is expected to produce net operating cash flows annually as follows, at the end of each of the next five years: 25,000, 40,000, 60,000, 60,000 and 70,000 EUR. In addition, at the end of the fifth year we will assume the property will be sold for 150,000 EUR. If you could get the property for 270,000 EUR, what would be the expected IRR of your investment? ✏️ Calculate first, then compare.", "options": ["9%", "11%", "15%", "18%"], "answer": 1, "explanation": "SOLUTION: ① −270,000 + 25,000 / (1 + r) + 40,000 / (1 + r)² + 60,000 / (1 + r)³ + 60,000 / (1 + r)⁴ + 220,000 / (1 + r)⁵ = 0. ② NPV at 9% = 18,424; at 11% = −1,058; at 15% = −34,880. ③ The exact IRR is 10.89%, so 11% fits best. ▪ WHY: The IRR sets the NPV to zero; of the four options, 11% comes closest [T3-p39] ▪ ASKED IN: SS 2021 Q1. More: Solutions T3, EX26."},
+  {"id": 271, "question": "Suppose a certain property is expected to produce net operating cash flows annually as follows, at the end of each of the next five years: 15,000, 16,000, 20,000, 22,000 and 17,000 EUR. In addition, at the end of the fifth year we will assume the property will be (or could be) sold for 220,000 EUR. What is the NPV of a deal in which you would pay 150,000 EUR for the property today assuming the required expected return or discount rate is 12% per year? ✏️ Calculate first, then compare.", "options": ["188,845.13 EUR", "134,011.22 EUR", "-85,988.78 EUR", "38,845.13 EUR"], "answer": 3, "explanation": "SOLUTION: ① PV of the cash flows = 15,000 / 1.12 + 16,000 / 1.12² + 20,000 / 1.12³ + 22,000 / 1.12⁴ + 17,000 / 1.12⁵ = 64,011.22. ② PV of the sale = 220,000 / 1.12⁵ = 124,833.91. ③ NPV = 64,011.22 + 124,833.91 − 150,000 = 38,845.13 EUR. ▪ WHY: NPV = discounted cash flows incl. the sale in year 5, minus the price [T3-p36] ▪ TYPICAL MISTAKES: a) the purchase price is not subtracted; b) the sale price is not discounted; c) the sale in year 5 is left out. ▪ ASKED IN: SS 2022 Q14. More: Solutions T3, EX27."},
+  {"id": 281, "question": "Person A borrowed 100,000 $ from a bank. The annual interest rate is 6% and the first annual payment from person A is conducted at the end of the first year. Person A makes annual payments of 17,913.50 $ until the borrowed money and the agreed interest payments are paid to the bank. What loan term (or how many annuity payments) did person A and the bank agree on (give 2 decimal places)? ✏️ Calculate first, then compare.", "options": ["6.52 payments", "7.00 payments", "5.58 payments", "5.92 payments"], "answer": 1, "explanation": "SOLUTION: ① Loan = payment × annuity factor: 100,000 = 17,913.50 × (1 − 1 / 1.06ⁿ) / 0.06. ② Solve for n: n = − ln(1 − 100,000 × 0.06 / 17,913.50) / ln(1.06) = 7.00. ▪ WHY: Loan = payment × annuity factor; solve the factor for the number of years [T3-p26, T3-p22] ▪ TYPICAL MISTAKES: a) payments are treated as made at the start of the year; c) interest is ignored: loan / payment; d) interest is added for one year only. ▪ ASKED IN: SS 2023 Q17, SS 2025 Q24. More: Solutions T3, EX28."},
+  {"id": 291, "question": "Person A borrowed 200,000 $ from a bank. The agreed interest rate is 5 % and person A promised to pay back the loan in 10 years. The annual payments will be constant and the first payment is made at the end of the first year. The annual payment is 25,900.92$. What amount of money of the last annual payment of person A to the bank is used for amortization of the loan? ✏️ Calculate first, then compare.", "options": ["15,900.92 $", "24,667.54 $", "24,605.87 $", "20,000.00 $"], "answer": 1, "explanation": "SOLUTION: ① The last payment clears the last balance B plus one year of interest: 25,900.92 = B × 1.05. ② Amortization = B = 25,900.92 / 1.05 = 24,667.54 $. ③ Check: interest part = 25,900.92 − 24,667.54 = 1,233.38. ▪ WHY: The last payment is the last balance plus 5% interest on it, so divide by 1.05 [T5-p12, T3-p07] ▪ TYPICAL MISTAKES: a) this is the amortization in the first payment, not in the last one; c) 5% is taken from the payment instead of from the last balance; d) the loan is divided by 10 as if amortization were constant. ▪ ASKED IN: SS 2023 Q18, SS 2025 Q25. More: Solutions T3, EX29."},
+  {"id": 301, "question": "Developer finances a project costing 1,250,000 $ with a 60%, 15-year loan at 6%, compounded annually. NOI is 60,000 $ in year 1; NOI and property value grow 3% per year. Lender requires an initial debt coverage ratio of at least 1.10. Exit cap rate 7%. QUESTION: Determine first the Annual Loan Payment and second the Mortgage Balance of the project for a 4 year period! Please enter both values on the answer sheet! ✏️ Calculate first, then compare.", "options": ["payment 77,222.07 $; balance 441,111.71 $", "payment 77,222.07 $; balance 267,582.64 $", "payment 128,703.45 $; balance 1,015,068.01 $", "payment 77,222.07 $; balance 609,040.80 $"], "answer": 3, "explanation": "SOLUTION: ① Loan = 60% × 1,250,000 = 750,000. ② Payment = 750,000 / 9.712249 = 77,222.07 $ (annuity factor for 15 years at 6%). ③ Balance = PV of the 11 payments left = 77,222.07 × 7.886875 = 609,040.80 $. ▪ WHY: Payment = loan / annuity factor [T3-p26]; balance = PV of the 11 payments left [T3-p21] ▪ TYPICAL MISTAKES: a) the full payments are subtracted, although part of them is interest; b) the 4 years already paid are used instead of the 11 years left; c) the loan is taken as 100% of the cost. ▪ ASKED IN: SS 2023 Q21, SS 2025 Q28. More: Solutions T3, EX30."},
+  {"id": 302, "question": "Developer finances a project costing 2,000,000 EUR with a 70%, 25-year loan at 8%, compounded annually. NOI is 140,000 EUR in year 1; NOI and value grow 4% per year. Required initial debt coverage ratio 1.20. Exit cap rate 8%. QUESTION: Determine the Annual Loan Payment and the Mortgage Balance of the project for a five year period! ✏️ Calculate first, then compare.", "options": ["payment 187,357.56 EUR; balance 1,839,504.12 EUR", "payment 131,150.29 EUR; balance 1,287,652.89 EUR", "payment 131,150.29 EUR; balance 523,645.08 EUR", "payment 131,150.29 EUR; balance 744,248.55 EUR"], "answer": 1, "explanation": "SOLUTION: ① Loan = 70% × 2,000,000 = 1,400,000. ② Payment = 1,400,000 / 10.674776 = 131,150.29 EUR (annuity factor for 25 years at 8%). ③ Balance = PV of the 20 payments left = 131,150.29 × 9.818147 = 1,287,652.89 EUR. ▪ WHY: Payment = loan / annuity factor [T3-p26]; balance = PV of the 20 payments left [T3-p21] ▪ TYPICAL MISTAKES: a) the loan is taken as 100% of the cost; c) the 5 years already paid are used instead of the 20 years left; d) the full payments are subtracted, although part of them is interest. ▪ ASKED IN: SS 2022 Q16. More: Solutions T3, EX30."},
+  {"id": 311, "question": "Constant payment mortgage of 100,000 EUR at 12% for 20 years, monthly payments, partially amortizing with a balloon payment of 50,000 EUR at the end of year 20. The property has a constant NOI of 2,500 EUR per month. QUESTION: Calculate the monthly payments. ✏️ Calculate first, then compare.", "options": ["550.54 EUR", "1,000.00 EUR", "1,050.54 EUR", "1,101.09 EUR"], "answer": 2, "explanation": "SOLUTION: ① Monthly rate = 12% / 12 = 1%, number of payments = 240. ② PV of the balloon = 50,000 / 1.01²⁴⁰ = 4,590.29. ③ Payment = (100,000 − 4,590.29) / 90.819416 = 1,050.54 EUR. ▪ WHY: Loan = PV of the payments + PV of the balloon; solve for the payment [T3-p21, T3-p07] ▪ TYPICAL MISTAKES: a) the balloon is subtracted without discounting it; b) only the interest of 1% per month is paid; d) the balloon payment is ignored. ▪ ASKED IN: SS 2021 Q12. More: Solutions T3, EX31."},
+  {"id": 312, "question": "Constant payment mortgage of 100,000 EUR at 12% for 20 years, monthly payments, partially amortizing with a balloon payment of 50,000 EUR at the end of year 20. The property has a constant NOI of 2,500 EUR per month. QUESTION: Suppose the monthly mortgage payments are 1,000 EUR. Calculate the loan balance at the end of year 5. ✏️ Calculate first, then compare.", "options": ["133,321.66 EUR", "91,660.83 EUR", "83,321.66 EUR", "72,477.52 EUR"], "answer": 1, "explanation": "SOLUTION: ① Payments left = 240 − 60 = 180. ② PV of the payments = 1,000 × 83.321664 = 83,321.66. ③ PV of the balloon = 50,000 / 1.01¹⁸⁰ = 8,339.17. ④ Balance = 83,321.66 + 8,339.17 = 91,660.83 EUR. ▪ WHY: Balance = PV of the 180 payments left + PV of the balloon [T3-p21, T3-p07] ▪ TYPICAL MISTAKES: a) the balloon is not discounted; c) the balloon payment is left out; d) the 60 months already paid are used instead of the 180 months left. ▪ ⚠️ CHECK: 1,000 is exactly the monthly interest, so rolling the loan forward would leave 100,000 EUR. ▪ ASKED IN: SS 2021 Q13. More: Solutions T3, EX31."},
+  {"id": 321, "question": "Developer finances a project costing 1,250,000 $ with a 60%, 15-year loan at 6%, compounded annually. NOI is 60,000 $ in year 1; NOI and property value grow 3% per year. Lender requires an initial debt coverage ratio of at least 1.10. Exit cap rate 7%. QUESTION: The Annual Loan Payment is assumed to be 55,000$. Determine the Debt Coverage Ratio for period 1 to 4! ✏️ Calculate first, then compare.", "options": ["0.92; 0.89; 0.86; 0.84", "1.09; 1.09; 1.09; 1.09", "1.12; 1.16; 1.19; 1.23", "1.09; 1.12; 1.16; 1.19"], "answer": 3, "explanation": "SOLUTION: ① Year 1: DCR = NOI / debt service = 60,000 / 55,000 = 1.0909. ② Each next year × 1.03, because the NOI grows and the payment stays the same. ③ Result: 1.09; 1.12; 1.16; 1.19. ▪ WHY: DCR = NOI / debt service; NOI grows 3% a year, the payment stays the same [TUT4:4-1] ▪ TYPICAL MISTAKES: a) the ratio is turned around: debt service / NOI; b) the growth of the NOI is ignored; c) the NOI is already increased in year 1. ▪ ASKED IN: SS 2023 Q22, SS 2025 Q29. More: Solutions T3, EX32."},
+  {"id": 322, "question": "Developer finances a project costing 2,000,000 EUR with a 70%, 25-year loan at 8%, compounded annually. NOI is 140,000 EUR in year 1; NOI and value grow 4% per year. Required initial debt coverage ratio 1.20. Exit cap rate 8%. QUESTION: The Annual Loan Payment is assumed to be 135,000 EUR. Determine the Debt Coverage Ratio for period 1 to 5! ✏️ Calculate first, then compare.", "options": ["1.04; 1.04; 1.04; 1.04; 1.04", "1.04; 1.08; 1.12; 1.17; 1.21", "1.08; 1.12; 1.17; 1.21; 1.26", "0.96; 0.93; 0.89; 0.86; 0.82"], "answer": 1, "explanation": "SOLUTION: ① Year 1: DCR = NOI / debt service = 140,000 / 135,000 = 1.0370. ② Each next year × 1.04, because the NOI grows and the payment stays the same. ③ Result: 1.04; 1.08; 1.12; 1.17; 1.21. ▪ WHY: DCR = NOI / debt service; NOI grows 4% a year, the payment stays the same [TUT4:4-1] ▪ TYPICAL MISTAKES: a) the growth of the NOI is ignored; c) the NOI is already increased in year 1; d) the ratio is turned around: debt service / NOI. ▪ ASKED IN: SS 2022 Q17. More: Solutions T3, EX32."},
+  {"id": 323, "question": "Constant payment mortgage of 100,000 EUR at 12% for 20 years, monthly payments, partially amortizing with a balloon payment of 50,000 EUR at the end of year 20. The property has a constant NOI of 2,500 EUR per month. QUESTION: Suppose the monthly mortgage payments are 1,000 EUR. Calculate the initial debt service coverage ratio (DSCR). ✏️ Calculate first, then compare.", "options": ["0.40", "1.50", "2.50", "30.00"], "answer": 2, "explanation": "SOLUTION: ① DSCR = NOI / debt service = 2,500 / 1,000 = 2.50 (both per month). ▪ WHY: DSCR = NOI / debt service, here both per month [TUT3:1-2] ▪ TYPICAL MISTAKES: a) the ratio is turned around: debt service / NOI; b) the debt service is first subtracted from the NOI; d) a yearly NOI is divided by a monthly payment. ▪ ASKED IN: SS 2021 Q14. More: Solutions T3, EX32."},
+  {"id": 331, "question": "Developer finances a project costing 1,250,000 $ with a 60%, 15-year loan at 6%, compounded annually. NOI is 60,000 $ in year 1; NOI and property value grow 3% per year. Lender requires an initial debt coverage ratio of at least 1.10. Exit cap rate 7%. QUESTION: The Net Operating Income of period 10 is assumed to be 87,000$. Determine the Sales Price of the object in period 10! ✏️ Calculate first, then compare.", "options": ["1,679,895.47 $", "1,242,857.14 $", "1,280,142.86 $", "2,175,000.00 $"], "answer": 2, "explanation": "SOLUTION: ① NOI of the next year = 87,000 × 1.03 = 89,610. ② Sale price = NOI of the next year / exit cap rate = 89,610 / 7% = 1,280,142.86 $. ▪ WHY: Sale price = NOI of the next year / exit cap rate, so add 3% growth first [T3-p49] ▪ TYPICAL MISTAKES: a) the project cost is grown instead of using the cap rate; b) the NOI of the sale year is used instead of the next year; d) growth is subtracted from the cap rate, as in the growing perpetuity. ▪ ⚠️ CHECK: The question does not say which year's NOI to use; the lecture formula takes the next year. ▪ ASKED IN: SS 2023 Q23, SS 2025 Q30. More: Solutions T3, EX33."},
+  {"id": 332, "question": "Developer finances a project costing 2,000,000 EUR with a 70%, 25-year loan at 8%, compounded annually. NOI is 140,000 EUR in year 1; NOI and value grow 4% per year. Required initial debt coverage ratio 1.20. Exit cap rate 8%. QUESTION: The Net Operating Income of period 5 is assumed to be 170,000 EUR. Determine the Sales Price of the object in period 5! ✏️ Calculate first, then compare.", "options": ["4,250,000.00 EUR", "2,433,305.80 EUR", "2,210,000.00 EUR", "2,125,000.00 EUR"], "answer": 2, "explanation": "SOLUTION: ① NOI of the next year = 170,000 × 1.04 = 176,800. ② Sale price = NOI of the next year / exit cap rate = 176,800 / 8% = 2,210,000.00 EUR. ▪ WHY: Sale price = NOI of the next year / exit cap rate, so add 4% growth first [T3-p49] ▪ TYPICAL MISTAKES: a) growth is subtracted from the cap rate, as in the growing perpetuity; b) the project cost is grown instead of using the cap rate; d) the NOI of the sale year is used instead of the next year. ▪ ⚠️ CHECK: The question does not say which year's NOI to use; the lecture formula takes the next year. ▪ ASKED IN: SS 2022 Q18. More: Solutions T3, EX33."},
+  {"id": 341, "question": "The Net Operating Income for your project is assumed to be €420,000 in the first year. The agreed Debt Coverage Ratio for a 10-year, 4% interest rate loan, is 1.60. What is the maximum loan amount that a lender would give to you? ✏️ Calculate first, then compare.", "options": ["2,625,000.00 EUR", "2,129,110.14 EUR", "5,450,521.96 EUR", "3,406,576.23 EUR"], "answer": 1, "explanation": "SOLUTION: ① Maximum payment = NOI / DCR = 420,000 / 1.60 = 262,500. ② Annuity factor = 1 / 0.04 × (1 − 1 / 1.04¹⁰) = 8.110896. ③ Maximum loan = 262,500 × 8.110896 = 2,129,110.14 EUR. ▪ WHY: Max. payment = NOI / DCR [TUT4:4-1]; loan = payment × annuity factor [T3-p26] ▪ TYPICAL MISTAKES: a) the payments are added up without discounting; c) the NOI is multiplied by the ratio instead of divided; d) the debt coverage ratio is ignored. ▪ ⚠️ CHECK: The question does not say that the loan is amortizing; this is assumed. ▪ ASKED IN: WS 2023/24 Q22. More: Solutions T3, EX34."},
+  {"id": 342, "question": "The Net Operating Income for your project is assumed to be €150,000 in the first year. The agreed Debt Coverage Ratio for a 10-year amortizing loan with a 5% interest rate, is 1.50. What is the maximum loan amount that a lender would give to you? ✏️ Calculate first, then compare.", "options": ["772,173.49 EUR", "1,000,000.00 EUR", "1,158,260.24 EUR", "1,737,390.36 EUR"], "answer": 0, "explanation": "SOLUTION: ① Maximum payment = NOI / DCR = 150,000 / 1.50 = 100,000. ② Annuity factor = 1 / 0.05 × (1 − 1 / 1.05¹⁰) = 7.721735. ③ Maximum loan = 100,000 × 7.721735 = 772,173.49 EUR. ▪ WHY: Max. payment = NOI / DCR [TUT4:4-1]; loan = payment × annuity factor [T3-p26] ▪ TYPICAL MISTAKES: b) the payments are added up without discounting; c) the debt coverage ratio is ignored; d) the NOI is multiplied by the ratio instead of divided. ▪ ASKED IN: SS 2024 Q19, SS 2026 Q23. More: Solutions T3, EX34."},
+  {"id": 441, "question": "MUC Real Estate Fund acquires a property: 2,500 m2 at 40 EUR per m2 per month; operating expenses 20% of EGI; 150,000 EUR reserved for capital improvements; marginal tax rate 30%; depreciation rate 3%; mortgage with 70% LTV, interest only, 10 years, 5%; going-in cap rate 8% on first-year NOI; 25% of acquisition cost allocated to land. QUESTION: Determine the first-year Net Operating Income. ✏️ Calculate first, then compare.", "options": ["80,000 EUR", "1,200,000 EUR", "960,000 EUR", "240,000 EUR"], "answer": 2, "explanation": "SOLUTION: ① Rent per year = 2,500 × 40 × 12 = 1,200,000 (= EGI, no vacancy given). ② NOI = 1,200,000 × (1 − 20%) = 960,000 EUR. ▪ WHY: Area × monthly rent × 12 = EGI; minus 20% operating expenses = NOI [S3-p03, T3-p45] ▪ TYPICAL MISTAKES: a) this is the NOI of one month; b) operating expenses are not subtracted; d) these are the operating expenses, not the NOI. ▪ ASKED IN: WS 2023/24 Q15. More: Solutions T3, EX44."},
+  {"id": 442, "question": "The MUC Real Estate Fund wants to acquire a property. The current rent for the 12,000 m² is €25 per m² per month. The operating expenses are 15% of the effective gross income (EGI) Determine the first-year Net Operating Income. ✏️ Calculate first, then compare.", "options": ["255,000 EUR", "3,600,000 EUR", "3,060,000 EUR", "540,000 EUR"], "answer": 2, "explanation": "SOLUTION: ① Rent per year = 12,000 × 25 × 12 = 3,600,000 (= EGI, no vacancy given). ② NOI = 3,600,000 × (1 − 15%) = 3,060,000 EUR. ▪ WHY: Area × monthly rent × 12 = EGI; minus 15% operating expenses = NOI [S3-p03, T3-p45] ▪ TYPICAL MISTAKES: a) this is the NOI of one month; b) operating expenses are not subtracted; d) these are the operating expenses, not the NOI. ▪ ASKED IN: SS 2024 Q13, SS 2026 Q17. More: Solutions T3, EX44."},
+  {"id": 443, "question": "The MUC Real Estate Fund wants to acquire a property. The current rent for the 5,000 m² is €31 per m² per month. The operating expenses are 18% of the effective gross income (EGI) Determine the first-year Net Operating Income. ✏️ Calculate first, then compare.", "options": ["127,100 EUR", "1,525,200 EUR", "334,800 EUR", "1,860,000 EUR"], "answer": 1, "explanation": "SOLUTION: ① Rent per year = 5,000 × 31 × 12 = 1,860,000 (= EGI, no vacancy given). ② NOI = 1,860,000 × (1 − 18%) = 1,525,200 EUR. ▪ WHY: Area × monthly rent × 12 = EGI; minus 18% operating expenses = NOI [S3-p03, T3-p45] ▪ TYPICAL MISTAKES: a) this is the NOI of one month; c) these are the operating expenses, not the NOI; d) operating expenses are not subtracted. ▪ ASKED IN: WS 2024/25 Q17, WS 2025/26 Q23. More: Solutions T3, EX44."}
+];
+
+/* Antworten von Claude bestimmt – bitte einmal fachlich prüfen. */
+const ANSWERS_NEED_VERIFICATION = true;
+
+/* ===================== Leitner-Logik ===================== */
+const NUM_BOXES = 5;
+const BOX_META = [
+  { name: "Box 1", desc: "Nicht gelernt", color: "#dc2626" },
+  { name: "Box 2", desc: "Kaum gelernt", color: "#ea580c" },
+  { name: "Box 3", desc: "Teilweise gelernt", color: "#d97706" },
+  { name: "Box 4", desc: "Gut gelernt", color: "#65a30d" },
+  { name: "Box 5", desc: "Gemeistert", color: "#16a34a" }
+];
+const STORAGE_KEY = "lernkarten-sem-re-t3-v1";
+
+let progress = loadProgress();
+
+function loadProgress() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) { saved = {}; }
+  const p = {};
+  for (const c of CARDS) {
+    const box = saved[c.id];
+    p[c.id] = (Number.isInteger(box) && box >= 1 && box <= NUM_BOXES) ? box : 1;
+  }
+  return p;
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+function cardsInBox(n) { return CARDS.filter(c => progress[c.id] === n); }
+function promote(card) { progress[card.id] = Math.min(NUM_BOXES, progress[card.id] + 1); saveProgress(); }
+function demote(card)  { progress[card.id] = 1; saveProgress(); }
+
+/* ===================== DOM refs ===================== */
+const $ = id => document.getElementById(id);
+const overviewEl = $("overview"), trainingEl = $("training");
+const flipCard = $("flipCard"), judgeBtns = $("judgeBtns"), doneScreen = $("doneScreen");
+
+/* ===================== Overview ===================== */
+function renderOverview() {
+  const list = $("boxList");
+  list.innerHTML = "";
+  for (let i = 1; i <= NUM_BOXES; i++) {
+    const cards = cardsInBox(i);
+    const meta = BOX_META[i - 1];
+    const btn = document.createElement("button");
+    btn.className = "box";
+    btn.disabled = cards.length === 0;
+    btn.innerHTML =
+      '<div class="box-badge" style="background:' + meta.color + '">' + i + '</div>' +
+      '<div class="box-info"><div class="name">' + meta.name + '</div>' +
+      '<div class="desc">' + meta.desc + '</div></div>' +
+      '<div class="box-count">' + cards.length + '</div>';
+    btn.addEventListener("click", () => startTraining(cards, meta.name));
+    list.appendChild(btn);
+  }
+  $("trainAllBtn").disabled = CARDS.length === 0;
+}
+
+/* ===================== Training ===================== */
+let queue = [], current = null, sessionLabel = "", stats = { yes: 0, no: 0 };
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startTraining(cards, label) {
+  if (!cards.length) return;
+  queue = shuffle(cards);
+  sessionLabel = label;
+  stats = { yes: 0, no: 0 };
+  overviewEl.classList.add("hidden");
+  trainingEl.classList.add("active");
+  doneScreen.classList.remove("visible");
+  nextCard();
+}
+
+function nextCard() {
+  if (!queue.length) { finishSession(); return; }
+  current = queue.shift();
+  flipCard.classList.remove("flipped");
+  judgeBtns.classList.remove("visible");
+  flipCard.style.display = "";
+  renderCard(current);
+  updateProgressText();
+}
+
+function renderCard(card) {
+  $("qFront").textContent = card.question;
+  $("qBack").textContent = card.question;
+
+  const letters = "abcdefgh";
+  const front = $("optsFront"), back = $("optsBack");
+  front.innerHTML = ""; back.innerHTML = "";
+
+  if (Array.isArray(card.options) && card.options.length) {
+    card.options.forEach((opt, i) => {
+      const liF = document.createElement("li");
+      liF.textContent = letters[i] + ") " + opt;
+      front.appendChild(liF);
+      const liB = document.createElement("li");
+      liB.textContent = letters[i] + ") " + opt;
+      if (i === card.answer) liB.classList.add("correct");
+      back.appendChild(liB);
+    });
+  } else if (typeof card.answer === "string") {
+    const liB = document.createElement("li");
+    liB.classList.add("correct");
+    liB.textContent = card.answer;
+    back.appendChild(liB);
+  }
+
+  $("explanation").textContent = card.explanation || "";
+  $("explanation").style.display = card.explanation ? "" : "none";
+  $("verifyNote").textContent = ANSWERS_NEED_VERIFICATION
+    ? "Hinweis: Lösung von Claude bestimmt – bitte einmal verifizieren." : "";
+  $("cardMeta").textContent = "Karte #" + card.id + " · aktuell in Box " + progress[card.id];
+}
+
+function updateProgressText() {
+  const total = stats.yes + stats.no + queue.length + 1;
+  const pos = stats.yes + stats.no + 1;
+  $("progressText").textContent = sessionLabel + " · Karte " + pos + " / " + total;
+}
+
+flipCard.addEventListener("click", () => {
+  if (!flipCard.classList.contains("flipped")) {
+    flipCard.classList.add("flipped");
+    judgeBtns.classList.add("visible");
+  }
+});
+
+$("btnYes").addEventListener("click", () => { stats.yes++; promote(current); nextCard(); });
+$("btnNo").addEventListener("click", () => { stats.no++; demote(current); nextCard(); });
+
+function finishSession() {
+  flipCard.style.display = "none";
+  judgeBtns.classList.remove("visible");
+  $("progressText").textContent = sessionLabel;
+  $("cardMeta").textContent = "";
+  $("doneStats").textContent =
+    stats.yes + " gewusst · " + stats.no + " nicht gewusst";
+  doneScreen.classList.add("visible");
+}
+
+function backToOverview() {
+  trainingEl.classList.remove("active");
+  overviewEl.classList.remove("hidden");
+  doneScreen.classList.remove("visible");
+  flipCard.style.display = "";
+  renderOverview();
+}
+$("backBtn").addEventListener("click", backToOverview);
+$("doneBackBtn").addEventListener("click", backToOverview);
+
+$("trainAllBtn").addEventListener("click", () => startTraining(CARDS, "Alle Karten"));
+
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Gesamten Lernfortschritt zurücksetzen?")) {
+    for (const c of CARDS) progress[c.id] = 1;
+    saveProgress();
+    renderOverview();
+  }
+});
+
+renderOverview();
+</script>
+</body>
+</html>

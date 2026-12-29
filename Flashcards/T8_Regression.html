@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T8 Regression (slides still to come)</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card-bg: #ffffff;
+    --text: #1c1e21;
+    --muted: #65676b;
+    --accent: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --radius: 14px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .app { max-width: 560px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 12px 0 20px; }
+  header h1 { font-size: 1.4rem; }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* ---------- Box overview ---------- */
+  .boxes { display: flex; flex-direction: column; gap: 10px; }
+  .box {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .box:active { border-color: var(--accent); }
+  .box[disabled] { opacity: 0.45; cursor: default; }
+  .box-badge {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 1.05rem;
+  }
+  .box-info { flex: 1; }
+  .box-info .name { font-weight: 600; }
+  .box-info .desc { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  .box-count { font-weight: 700; font-size: 1.1rem; color: var(--muted); }
+
+  .train-all {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .train-all:active { opacity: 0.85; }
+  .train-all[disabled] { background: #9db4dd; cursor: default; }
+
+  .reset {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- Training ---------- */
+  .training { display: none; }
+  .training.active { display: block; }
+  .overview.hidden { display: none; }
+
+  .progressbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 0.85rem; color: var(--muted);
+  }
+  .back-btn {
+    border: none; background: none; color: var(--accent);
+    font-size: 0.9rem; cursor: pointer; padding: 6px 0; font-weight: 600;
+  }
+
+  .flip-scene { perspective: 1200px; }
+  .flip-card {
+    display: grid;
+    width: 100%;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  /* Beide Seiten liegen in derselben Grid-Zelle -> die Karte wird
+     automatisch so hoch wie die höhere Seite, kein Scrollen nötig. */
+  .face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .q-text { font-size: 0.95rem; line-height: 1.45; margin-bottom: 12px; }
+  .options { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .options li {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .options li.correct {
+    background: #dcfce7;
+    border: 1.5px solid var(--green);
+    font-weight: 600;
+  }
+  .tap-hint {
+    margin-top: auto; padding-top: 14px;
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+  }
+  .explanation {
+    margin-top: 12px; font-size: 0.85rem; color: var(--muted);
+    line-height: 1.4; border-top: 1px solid var(--bg); padding-top: 10px;
+  }
+  .verify-note {
+    margin-top: 8px; font-size: 0.75rem; color: var(--amber); font-style: italic;
+  }
+
+  .judge {
+    display: none;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .judge.visible { display: flex; }
+  .judge button {
+    flex: 1; padding: 14px; border: none; border-radius: var(--radius);
+    font-size: 0.95rem; font-weight: 600; color: #fff; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .judge .no { background: var(--red); }
+  .judge .yes { background: var(--green); }
+  .judge button:active { opacity: 0.85; }
+
+  .card-meta {
+    text-align: center; margin-top: 12px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  /* ---------- Done screen ---------- */
+  .done {
+    display: none;
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 32px 20px; text-align: center;
+  }
+  .done.visible { display: block; }
+  .done h2 { margin-bottom: 8px; }
+  .done p { color: var(--muted); margin-bottom: 18px; }
+  .done button {
+    padding: 12px 24px; border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<div class="app">
+
+  <!-- ================= OVERVIEW ================= -->
+  <div id="overview" class="overview">
+    <header>
+      <h1>&#127891; T8 Regression (slides still to come)</h1>
+      <p>Leitner-System &middot; Karte antippen zum Umdrehen</p>
+    </header>
+    <div class="boxes" id="boxList"></div>
+    <button class="train-all" id="trainAllBtn">Alle Karten trainieren</button>
+    <button class="reset" id="resetBtn">Fortschritt zur&uuml;cksetzen</button>
+  </div>
+
+  <!-- ================= TRAINING ================= -->
+  <div id="training" class="training">
+    <div class="progressbar">
+      <button class="back-btn" id="backBtn">&larr; &Uuml;bersicht</button>
+      <span id="progressText"></span>
+    </div>
+
+    <div class="flip-scene">
+      <div class="flip-card" id="flipCard">
+        <div class="face front">
+          <div class="face-label">Frage</div>
+          <div class="q-text" id="qFront"></div>
+          <ul class="options" id="optsFront"></ul>
+          <div class="tap-hint">&#128070; Tippen f&uuml;r die L&ouml;sung</div>
+        </div>
+        <div class="face back">
+          <div class="face-label">L&ouml;sung</div>
+          <div class="q-text" id="qBack"></div>
+          <ul class="options" id="optsBack"></ul>
+          <div class="explanation" id="explanation"></div>
+          <div class="verify-note" id="verifyNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="judge" id="judgeBtns">
+      <button class="no" id="btnNo">&#10060; Nicht gewusst</button>
+      <button class="yes" id="btnYes">&#9989; Gewusst</button>
+    </div>
+    <div class="card-meta" id="cardMeta"></div>
+
+    <div class="done" id="doneScreen">
+      <h2>&#127881; Fertig!</h2>
+      <p id="doneStats"></p>
+      <button id="doneBackBtn">Zur &Uuml;bersicht</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   KARTEN-DATEN
+   Neue Karte hinzufügen: einen Block wie unten kopieren und anpassen.
+   - id:       eindeutige Nummer (nicht wiederverwenden!)
+   - question: der Fragetext
+   - options:  Antwortmöglichkeiten (leeres Array [] für offene Fragen)
+   - answer:   Index der richtigen Option (0 = a, 1 = b, 2 = c, 3 = d)
+               oder bei offenen Fragen der Lösungstext als String
+   - explanation: optionale Erklärung (erscheint auf der Rückseite)
+   ===================================================================== */
+const CARDS = [
+  {"id": 551, "question": "Which of the following statements is correct?", "options": ["The coefficient of determination is the proportion of the variance explained by the regression model with respect to the total variance of the observations.", "The value of the adjusted coefficient of determination is always bigger than the value of the coefficient of determination.", "If the coefficient of determination is 1, all residuals are also 1.", "If the coefficient of determination is 0, all regression coefficients have a value different from 0.", "None of the above statements is correct."], "answer": 0, "explanation": "WHY: R2 is the share of the price variance that the model explains [Z8-p07] ▪ ASKED IN: SS 2024 Q6, WS 2024/25 Q8, SS 2025 Q15, WS 2025/26 Q13, SS 2026 Q6. More: Solutions T8, EX55."},
+  {"id": 561, "question": "When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1,000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 1.424 * ln(x2)", "options": ["Keeping the presence of a school within a 500-meter radius constant, one additional square meter will increase the price of the flat by 14.24 Euros on average.", "Keeping the presence of a school within a 500-meter radius constant, one additional square meter will increase the price of the flat by 14.24 % on average", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 14.24 % on average", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 1.424 % on average.", "Keeping the presence of a school within a 500-meter radius constant, one square meter less will decrease the price of the flat by 14,240 Euros on average."], "answer": 3, "explanation": "WHY: Log-log model: 1% more area changes the price by β percent [Z8-p04] ▪ ASKED IN: SS 2024 Q7, SS 2026 Q11. More: Solutions T8, EX56."},
+  {"id": 562, "question": "When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1,000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 0.23 * ln(x2)", "options": ["Keeping the presence of a school within a 500-meter radius constant, one additional square meter will increase the price of the flat by 2.30 Euros on average.", "Keeping the presence of a school within a 500-meter radius constant, one additional square meter will increase the price of the flat by 2.30 % on average", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 2.30 % on average", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 0.23 % on average.", "Keeping the presence of a school within a 500-meter radius constant, one square meter less will decrease the price of the flat by 2,300 Euros on average."], "answer": 3, "explanation": "WHY: Log-log model: 1% more area changes the price by β percent [Z8-p04] ▪ ASKED IN: WS 2024/25 Q11, WS 2025/26 Q17. More: Solutions T8, EX56."},
+  {"id": 563, "question": "When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 14.24 * ln(x2)", "options": ["Keeping the presence of a school within a 500-meter radius constant, one additional square meter will increase the price of the flat by 14.24 Euros on average.", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 14.24 Euros on average", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 14,240 Euros on average", "Keeping the presence of a school within a 500-meter radius constant, one square meter less will decrease the price of the flat by 14,240 Euros on average.", "Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 14.24 % on average."], "answer": 4, "explanation": "WHY: Log-log model: 1% more area changes the price by β percent [Z8-p04] ▪ ASKED IN: WS 2023/24 Q8. More: Solutions T8, EX56."},
+  {"id": 564, "question": "Consider the following log-linear regression model, where is x₁ a binary variable indicating whether a park is located within 500 meters (1 = yes, 0 = no), x₂ is the total floor area of the flat in square meters, and y represents the price of a flat in 1,000 EUR. Which is the correct interpretation of the following regression? ln(y_hat) = 15.90 + 0.028 * x1 + 1.315 * ln(x2)", "options": ["A 1% increase in floor area is associated with a 1.315% increase in the flat's price on average", "Each additional square meter increases the flat's price by 13.15% on average.", "A 1% increase in floor area is associated with a €1,315 increase in price on average.", "A flat near a park is expected to be worth €28,000 more, regardless of size", "A 10% increase in floor area is associated with a €1,590 increase in price on average."], "answer": 0, "explanation": "WHY: Log-log model: 1% more area changes the price by β percent [Z8-p04] ▪ ASKED IN: SS 2025 Q17. More: Solutions T8, EX56."},
+  {"id": 571, "question": "When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1,000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 14.24 * ln(x2)", "options": ["Keeping the square footage constant, the presence of a school within a 500-meter radius will increase the price of the flat by 34,000 Euros on average", "Keeping the square footage constant, the presence of a school within a 500-meter radius will increase the price of the flat by 0.034% on average", "Keeping the square footage constant, the presence of a school within a 500-meter radius will decrease the price of the flat by 34,000 Euros on average", "Keeping the square footage constant, the presence of a school within a 500-meter radius will increase the price of the flat by 3.4% on average", "Keeping the square footage constant, an increase of 1% in the probability of a presence of a school within a 500-meter radius will increase the price of the flat by 0.034% on average."], "answer": 3, "explanation": "WHY: x1 is not logged, so the effect is 100 × β percent = 3.4% [Z8-p04] ▪ ASKED IN: WS 2023/24 Q9. More: Solutions T8, EX57."},
+  {"id": 581, "question": "When x1 represents the number of bedrooms, x2 represents the presence of a park within 300 meters (1 = yes, 0 = no), and y represents the price of a house in EUR, which is the correct interpretation of the following regression? ln(y_hat) = 11.20 + 0.085 * x1 + 0.150 * x2", "options": ["Keeping the presence of a park constant, one additional bedroom increases the house price by 8.50 % on average.", "Keeping the presence of a park constant, one additional bedroom increases the house price by 0.085 EUR on average.", "Keeping the presence of a park constant, a 1 % increase in the number of bedrooms increases the house price by 8.50 % on average.", "Keeping the number of bedrooms constant, the presence of a park increases the house price by 0.150 EUR on average."], "answer": 0, "explanation": "WHY: Log-level model: one more bedroom changes the price by 100 × β percent [Z8-p04] ▪ ASKED IN: SS 2026 Q8. More: Solutions T8, EX58."},
+  {"id": 582, "question": "Given ln(y_hat) = 10.50 + 0.8x, where x is the number of bathrooms and y is price. Which is the correct interpretation of the regression?", "options": ["A 1% increase in bathrooms increases price by 0.8%", "Each additional bathroom increases price by 80%", "Each additional bathroom increases price by 0.8%", "Each additional bathroom increases the log of price by 0.8 units"], "answer": 3, "explanation": "WHY: Beta is the exact change in ln(price); the 100 × β rule is only rough here [Z8-p04] ▪ ⚠️ CHECK: By the rule 100 × β, b (80%) could be the intended answer. Ask in the Q&A. ▪ ASKED IN: SS 2025 Q18. More: Solutions T8, EX58."},
+  {"id": 591, "question": "When x₁ represents the availability of a restaurant within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in EUR, what is the price of a 116 m² flat that is 0.35 km away from the next restaurant based on the following regression? Indicate the correct answer. ln(y_hat) = 8.91 + 0.187 * x1 + 1.234 * ln(x2) ✏️ Calculate first, then compare.", "options": ["€ 1,601,064", "€ 306,680", "€ 1,496,420", "€ 3,150,054", "€ 2,612,793"], "answer": 3, "explanation": "SOLUTION: ① 0.35 km is within 500 m, so x1 = 1. ② ln(price) = 8.91 + 0.187 × 1 + 1.234 × ln(116) = 14.962930. ③ Price = e^(14.962930) = 3,150,054 EUR. ▪ WHY: 0.35 km is within 500 m, so x1 = 1; then price = e^(result) [Z8-p04 for the model] ▪ ASKED IN: SS 2024 Q8, WS 2024/25 Q12, WS 2025/26 Q18, SS 2026 Q12. More: Solutions T8, EX59."},
+  {"id": 592, "question": "When x₁ represents the availability of a restaurant within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in EUR, what is the price of a 78m² flat that is 1.15 km away from the next restaurant based on the following regression? Indicate the correct answer. ln(y_hat) = 8.91 + 0.187 * x1 + 1.234 * ln(x2) ✏️ Calculate first, then compare.", "options": ["€ 1,930,286", "€ 1,601,064", "€ 696,420", "€ 119,748", "€ 105,162"], "answer": 1, "explanation": "SOLUTION: ① 1.15 km is not within 500 m, so x1 = 0. ② ln(price) = 8.91 + 1.234 × ln(78) = 14.286179. ③ Price = e^(14.286179) = 1,601,064 EUR. ▪ WHY: 1.15 km is not within 500 m, so x1 = 0; then price = e^(result) [Z8-p04 for the model] ▪ ASKED IN: WS 2023/24 Q10. More: Solutions T8, EX59."},
+  {"id": 593, "question": "Regression output for Munich: nm = net rent in EUR, wfl = living area in m2, dependent variable log(nm). const 2.91901 (std. error 0.0578158, t-ratio 50.49, p-value <0.0001), log(wfl) 0.862307 (std. error 0.0136683, t-ratio 63.09, p-value <0.0001), R-squared 0.565107, adjusted R-squared 0.564965. Calculate the net rent for an apartment with a living area of 100 m2! ✏️ Calculate first, then compare.", "options": ["89.15 EUR", "6.89 EUR", "103.92 EUR", "982.48 EUR"], "answer": 3, "explanation": "SOLUTION: ① ln(rent) = 2.91901 + 0.862307 × ln(100) = 6.890080. ② Rent = e^(6.890080) = 982.48 EUR. ▪ WHY: The model gives ln(rent), so rent = e^(result) [Z8-p04 for the model] ▪ TYPICAL MISTAKES: a) the area is not logged, and e^(...) is missing; b) this is ln(rent); the last step e^(...) is missing; c) log is read as the logarithm to base 10. ▪ ASKED IN: SS 2022 Q11. More: Solutions T8, EX59."},
+  {"id": 601, "question": "In the model ln(y) = 4.2 + 0.25 * ln(x), y is the income in euros and x is weakly working hours. If hours change from weakly to monthly, what happens to the interpretation of beta₁?", "options": ["It changes significantly.", "It stays the same.", "It becomes insignificant.", "It doubles.", "It is reduced by a factor of four."], "answer": 1, "explanation": "WHY: A new unit only shifts the constant; the percent effect β stays the same [Z8-p04] ▪ ASKED IN: SS 2025 Q19. More: Solutions T8, EX60."},
+  {"id": 611, "question": "Which of the following statements is correct?", "options": ["If the absolute value of the t-statistic of a coefficient is larger than the critical value, the null hypothesis that the coefficient equals zero can be rejected.", "If the p-value of a coefficient is larger than the chosen significance level, the coefficient has a statistically significant influence on the dependent variable.", "Failing to reject the null hypothesis proves that the regressor has no influence on the dependent variable.", "At a significance level of 5%, a coefficient is statistically significant if the absolute value of its t-statistic is smaller than 1.96."], "answer": 0, "explanation": "WHY: |t| above the critical value (1.96 at 5%) means H0 (β = 0) is rejected [Z8-p06, Z8-p07] ▪ ASKED IN: SS 2026 Q7. More: Solutions T8, EX61."},
+  {"id": 621, "question": "Which of the following statements about multicollinearity is correct?", "options": ["High (but not perfect) multicollinearity inflates the standard errors of the affected coefficients, making the estimates less precise.", "Under perfect multicollinearity, the matrix (X'X) can still be inverted and the OLS coefficients are uniquely determined.", "As long as it is not perfect, multicollinearity makes the OLS estimators systematically biased.", "A high coefficient of determination (R²) is a reliable sign that no multicollinearity is present."], "answer": 0, "explanation": "WHY: Related variables inflate standard errors, but OLS stays unbiased [no course source] ▪ ASKED IN: SS 2026 Q9. More: Solutions T8, EX62."},
+  {"id": 631, "question": "Which of the following statements about heteroskedasticity is correct?", "options": ["Under heteroskedasticity the OLS coefficient estimates remain unbiased, but their standard errors are no longer estimated correctly.", "Heteroskedasticity means that the variance of the error terms is constant across all observations.", "Replacing the usual standard errors with robust (heteroskedasticity-consistent) standard errors changes the estimated regression coefficients themselves.", "In the Breusch-Pagan test and the White test, the null hypothesis states that heteroskedasticity is present."], "answer": 0, "explanation": "WHY: Unequal error variance distorts standard errors, not the coefficients [no course source] ▪ ASKED IN: SS 2026 Q10. More: Solutions T8, EX63."}
+];
+
+/* Antworten von Claude bestimmt – bitte einmal fachlich prüfen. */
+const ANSWERS_NEED_VERIFICATION = true;
+
+/* ===================== Leitner-Logik ===================== */
+const NUM_BOXES = 5;
+const BOX_META = [
+  { name: "Box 1", desc: "Nicht gelernt", color: "#dc2626" },
+  { name: "Box 2", desc: "Kaum gelernt", color: "#ea580c" },
+  { name: "Box 3", desc: "Teilweise gelernt", color: "#d97706" },
+  { name: "Box 4", desc: "Gut gelernt", color: "#65a30d" },
+  { name: "Box 5", desc: "Gemeistert", color: "#16a34a" }
+];
+const STORAGE_KEY = "lernkarten-sem-re-t8-v1";
+
+let progress = loadProgress();
+
+function loadProgress() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) { saved = {}; }
+  const p = {};
+  for (const c of CARDS) {
+    const box = saved[c.id];
+    p[c.id] = (Number.isInteger(box) && box >= 1 && box <= NUM_BOXES) ? box : 1;
+  }
+  return p;
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+function cardsInBox(n) { return CARDS.filter(c => progress[c.id] === n); }
+function promote(card) { progress[card.id] = Math.min(NUM_BOXES, progress[card.id] + 1); saveProgress(); }
+function demote(card)  { progress[card.id] = 1; saveProgress(); }
+
+/* ===================== DOM refs ===================== */
+const $ = id => document.getElementById(id);
+const overviewEl = $("overview"), trainingEl = $("training");
+const flipCard = $("flipCard"), judgeBtns = $("judgeBtns"), doneScreen = $("doneScreen");
+
+/* ===================== Overview ===================== */
+function renderOverview() {
+  const list = $("boxList");
+  list.innerHTML = "";
+  for (let i = 1; i <= NUM_BOXES; i++) {
+    const cards = cardsInBox(i);
+    const meta = BOX_META[i - 1];
+    const btn = document.createElement("button");
+    btn.className = "box";
+    btn.disabled = cards.length === 0;
+    btn.innerHTML =
+      '<div class="box-badge" style="background:' + meta.color + '">' + i + '</div>' +
+      '<div class="box-info"><div class="name">' + meta.name + '</div>' +
+      '<div class="desc">' + meta.desc + '</div></div>' +
+      '<div class="box-count">' + cards.length + '</div>';
+    btn.addEventListener("click", () => startTraining(cards, meta.name));
+    list.appendChild(btn);
+  }
+  $("trainAllBtn").disabled = CARDS.length === 0;
+}
+
+/* ===================== Training ===================== */
+let queue = [], current = null, sessionLabel = "", stats = { yes: 0, no: 0 };
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startTraining(cards, label) {
+  if (!cards.length) return;
+  queue = shuffle(cards);
+  sessionLabel = label;
+  stats = { yes: 0, no: 0 };
+  overviewEl.classList.add("hidden");
+  trainingEl.classList.add("active");
+  doneScreen.classList.remove("visible");
+  nextCard();
+}
+
+function nextCard() {
+  if (!queue.length) { finishSession(); return; }
+  current = queue.shift();
+  flipCard.classList.remove("flipped");
+  judgeBtns.classList.remove("visible");
+  flipCard.style.display = "";
+  renderCard(current);
+  updateProgressText();
+}
+
+function renderCard(card) {
+  $("qFront").textContent = card.question;
+  $("qBack").textContent = card.question;
+
+  const letters = "abcdefgh";
+  const front = $("optsFront"), back = $("optsBack");
+  front.innerHTML = ""; back.innerHTML = "";
+
+  if (Array.isArray(card.options) && card.options.length) {
+    card.options.forEach((opt, i) => {
+      const liF = document.createElement("li");
+      liF.textContent = letters[i] + ") " + opt;
+      front.appendChild(liF);
+      const liB = document.createElement("li");
+      liB.textContent = letters[i] + ") " + opt;
+      if (i === card.answer) liB.classList.add("correct");
+      back.appendChild(liB);
+    });
+  } else if (typeof card.answer === "string") {
+    const liB = document.createElement("li");
+    liB.classList.add("correct");
+    liB.textContent = card.answer;
+    back.appendChild(liB);
+  }
+
+  $("explanation").textContent = card.explanation || "";
+  $("explanation").style.display = card.explanation ? "" : "none";
+  $("verifyNote").textContent = ANSWERS_NEED_VERIFICATION
+    ? "Hinweis: Lösung von Claude bestimmt – bitte einmal verifizieren." : "";
+  $("cardMeta").textContent = "Karte #" + card.id + " · aktuell in Box " + progress[card.id];
+}
+
+function updateProgressText() {
+  const total = stats.yes + stats.no + queue.length + 1;
+  const pos = stats.yes + stats.no + 1;
+  $("progressText").textContent = sessionLabel + " · Karte " + pos + " / " + total;
+}
+
+flipCard.addEventListener("click", () => {
+  if (!flipCard.classList.contains("flipped")) {
+    flipCard.classList.add("flipped");
+    judgeBtns.classList.add("visible");
+  }
+});
+
+$("btnYes").addEventListener("click", () => { stats.yes++; promote(current); nextCard(); });
+$("btnNo").addEventListener("click", () => { stats.no++; demote(current); nextCard(); });
+
+function finishSession() {
+  flipCard.style.display = "none";
+  judgeBtns.classList.remove("visible");
+  $("progressText").textContent = sessionLabel;
+  $("cardMeta").textContent = "";
+  $("doneStats").textContent =
+    stats.yes + " gewusst · " + stats.no + " nicht gewusst";
+  doneScreen.classList.add("visible");
+}
+
+function backToOverview() {
+  trainingEl.classList.remove("active");
+  overviewEl.classList.remove("hidden");
+  doneScreen.classList.remove("visible");
+  flipCard.style.display = "";
+  renderOverview();
+}
+$("backBtn").addEventListener("click", backToOverview);
+$("doneBackBtn").addEventListener("click", backToOverview);
+
+$("trainAllBtn").addEventListener("click", () => startTraining(CARDS, "Alle Karten"));
+
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Gesamten Lernfortschritt zurücksetzen?")) {
+    for (const c of CARDS) progress[c.id] = 1;
+    saveProgress();
+    renderOverview();
+  }
+});
+
+renderOverview();
+</script>
+</body>
+</html>

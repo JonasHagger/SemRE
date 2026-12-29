@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T6 Joint venture</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card-bg: #ffffff;
+    --text: #1c1e21;
+    --muted: #65676b;
+    --accent: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --radius: 14px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .app { max-width: 560px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 12px 0 20px; }
+  header h1 { font-size: 1.4rem; }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* ---------- Box overview ---------- */
+  .boxes { display: flex; flex-direction: column; gap: 10px; }
+  .box {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .box:active { border-color: var(--accent); }
+  .box[disabled] { opacity: 0.45; cursor: default; }
+  .box-badge {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 1.05rem;
+  }
+  .box-info { flex: 1; }
+  .box-info .name { font-weight: 600; }
+  .box-info .desc { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  .box-count { font-weight: 700; font-size: 1.1rem; color: var(--muted); }
+
+  .train-all {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .train-all:active { opacity: 0.85; }
+  .train-all[disabled] { background: #9db4dd; cursor: default; }
+
+  .reset {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- Training ---------- */
+  .training { display: none; }
+  .training.active { display: block; }
+  .overview.hidden { display: none; }
+
+  .progressbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 0.85rem; color: var(--muted);
+  }
+  .back-btn {
+    border: none; background: none; color: var(--accent);
+    font-size: 0.9rem; cursor: pointer; padding: 6px 0; font-weight: 600;
+  }
+
+  .flip-scene { perspective: 1200px; }
+  .flip-card {
+    display: grid;
+    width: 100%;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  /* Beide Seiten liegen in derselben Grid-Zelle -> die Karte wird
+     automatisch so hoch wie die höhere Seite, kein Scrollen nötig. */
+  .face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .q-text { font-size: 0.95rem; line-height: 1.45; margin-bottom: 12px; }
+  .options { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .options li {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .options li.correct {
+    background: #dcfce7;
+    border: 1.5px solid var(--green);
+    font-weight: 600;
+  }
+  .tap-hint {
+    margin-top: auto; padding-top: 14px;
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+  }
+  .explanation {
+    margin-top: 12px; font-size: 0.85rem; color: var(--muted);
+    line-height: 1.4; border-top: 1px solid var(--bg); padding-top: 10px;
+  }
+  .verify-note {
+    margin-top: 8px; font-size: 0.75rem; color: var(--amber); font-style: italic;
+  }
+
+  .judge {
+    display: none;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .judge.visible { display: flex; }
+  .judge button {
+    flex: 1; padding: 14px; border: none; border-radius: var(--radius);
+    font-size: 0.95rem; font-weight: 600; color: #fff; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .judge .no { background: var(--red); }
+  .judge .yes { background: var(--green); }
+  .judge button:active { opacity: 0.85; }
+
+  .card-meta {
+    text-align: center; margin-top: 12px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  /* ---------- Done screen ---------- */
+  .done {
+    display: none;
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 32px 20px; text-align: center;
+  }
+  .done.visible { display: block; }
+  .done h2 { margin-bottom: 8px; }
+  .done p { color: var(--muted); margin-bottom: 18px; }
+  .done button {
+    padding: 12px 24px; border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<div class="app">
+
+  <!-- ================= OVERVIEW ================= -->
+  <div id="overview" class="overview">
+    <header>
+      <h1>&#127891; T6 Joint venture</h1>
+      <p>Leitner-System &middot; Karte antippen zum Umdrehen</p>
+    </header>
+    <div class="boxes" id="boxList"></div>
+    <button class="train-all" id="trainAllBtn">Alle Karten trainieren</button>
+    <button class="reset" id="resetBtn">Fortschritt zur&uuml;cksetzen</button>
+  </div>
+
+  <!-- ================= TRAINING ================= -->
+  <div id="training" class="training">
+    <div class="progressbar">
+      <button class="back-btn" id="backBtn">&larr; &Uuml;bersicht</button>
+      <span id="progressText"></span>
+    </div>
+
+    <div class="flip-scene">
+      <div class="flip-card" id="flipCard">
+        <div class="face front">
+          <div class="face-label">Frage</div>
+          <div class="q-text" id="qFront"></div>
+          <ul class="options" id="optsFront"></ul>
+          <div class="tap-hint">&#128070; Tippen f&uuml;r die L&ouml;sung</div>
+        </div>
+        <div class="face back">
+          <div class="face-label">L&ouml;sung</div>
+          <div class="q-text" id="qBack"></div>
+          <ul class="options" id="optsBack"></ul>
+          <div class="explanation" id="explanation"></div>
+          <div class="verify-note" id="verifyNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="judge" id="judgeBtns">
+      <button class="no" id="btnNo">&#10060; Nicht gewusst</button>
+      <button class="yes" id="btnYes">&#9989; Gewusst</button>
+    </div>
+    <div class="card-meta" id="cardMeta"></div>
+
+    <div class="done" id="doneScreen">
+      <h2>&#127881; Fertig!</h2>
+      <p id="doneStats"></p>
+      <button id="doneBackBtn">Zur &Uuml;bersicht</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   KARTEN-DATEN
+   Neue Karte hinzufügen: einen Block wie unten kopieren und anpassen.
+   - id:       eindeutige Nummer (nicht wiederverwenden!)
+   - question: der Fragetext
+   - options:  Antwortmöglichkeiten (leeres Array [] für offene Fragen)
+   - answer:   Index der richtigen Option (0 = a, 1 = b, 2 = c, 3 = d)
+               oder bei offenen Fragen der Lösungstext als String
+   - explanation: optionale Erklärung (erscheint auf der Rückseite)
+   ===================================================================== */
+const CARDS = [
+  {"id": 481, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 90,000,000 EUR, 50% debt from Landesbank Bayern (interest-only, 4%). Equity: MUC 80%, LBI 20%. Sale after 5 years for 120,000,000. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 5% on contributed capital (noncumulative), rest 50/50. Sale proceeds: first MUC initial capital, then LBI initial capital, then 75% MUC / 25% LBI. Cash flow before debt service: year 1: 4,000,000; year 2: 5,000,000; years 3 to 5: 6,000,000 each. QUESTION: Determine the Interest Payment to Landesbank Bayern in year 1. ✏️ Calculate first, then compare.", "options": ["9,000,000 EUR", "3,600,000 EUR", "10,108,220 EUR", "1,800,000 EUR"], "answer": 3, "explanation": "SOLUTION: ① Loan = 50% × 90,000,000 = 45,000,000. ② Interest = 45,000,000 × 4% = 1,800,000 EUR. ▪ WHY: Interest-only loan: 50% of the investment × 4%, the same every year [T6-p35] ▪ TYPICAL MISTAKES: a) this is the interest of all five years; b) interest is taken on the full investment; c) the loan is treated as amortizing over five years. ▪ ASKED IN: WS 2023/24 Q18. More: Solutions T6, EX48."},
+  {"id": 482, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 60,000,000 EUR, 70% debt (interest-only, 4%). Equity: MUC 75%, LBI 25%. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 15% on contributed capital (noncumulative), rest 50/50. Cash flow before debt service: year 1: 2,500,000; year 2: 5,000,000; year 3: 6,000,000. QUESTION: Determine the Interest Payment to Landesbank Bayern in year 1. ✏️ Calculate first, then compare.", "options": ["2,400,000 EUR", "5,040,000 EUR", "1,680,000 EUR", "720,000 EUR"], "answer": 2, "explanation": "SOLUTION: ① Loan = 70% × 60,000,000 = 42,000,000. ② Interest = 42,000,000 × 4% = 1,680,000 EUR. ▪ WHY: Interest-only loan: 70% of the investment × 4%, the same every year [T6-p35] ▪ TYPICAL MISTAKES: a) interest is taken on the full investment; b) this is the interest of three years; d) interest is taken on the equity instead of the loan. ▪ ASKED IN: SS 2024 Q16, WS 2024/25 Q13, WS 2025/26 Q19, SS 2026 Q20. More: Solutions T6, EX48."},
+  {"id": 491, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 90,000,000 EUR, 50% debt from Landesbank Bayern (interest-only, 4%). Equity: MUC 80%, LBI 20%. Sale after 5 years for 120,000,000. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 5% on contributed capital (noncumulative), rest 50/50. Sale proceeds: first MUC initial capital, then LBI initial capital, then 75% MUC / 25% LBI. Cash flow before debt service: year 1: 4,000,000; year 2: 5,000,000; years 3 to 5: 6,000,000 each. QUESTION: Determine the Cashflow to MUC Real Estate Fund in year 1. ✏️ Calculate first, then compare.", "options": ["2,200,000 EUR", "2,880,000 EUR", "1,760,000 EUR", "3,215,000 EUR"], "answer": 0, "explanation": "SOLUTION: ① Cash after interest = 4,000,000 − 1,800,000 = 2,200,000. ② MUC's 8% return = 8% × 36,000,000 = 2,880,000, more than the cash that is left. ③ MUC gets all of it: 2,200,000 EUR. ▪ WHY: The 2.2m left after interest is below MUC's 8% return, so MUC gets all of it [TUT4:4-2, T6-p39] ▪ TYPICAL MISTAKES: b) the full 8% is paid, although there is not enough cash; c) the cash is split 80/20 by capital share; d) the interest is not subtracted first. ▪ ASKED IN: WS 2023/24 Q19. More: Solutions T6, EX49."},
+  {"id": 492, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 60,000,000 EUR, 70% debt (interest-only, 4%). Equity: MUC 75%, LBI 25%. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 15% on contributed capital (noncumulative), rest 50/50. Cash flow before debt service: year 1: 2,500,000; year 2: 5,000,000; year 3: 6,000,000. QUESTION: Determine the Cashflow to MUC Real Estate Fund in year 1. ✏️ Calculate first, then compare.", "options": ["820,000 EUR", "615,000 EUR", "1,080,000 EUR", "1,452,500 EUR"], "answer": 0, "explanation": "SOLUTION: ① Cash after interest = 2,500,000 − 1,680,000 = 820,000. ② MUC's 8% return = 8% × 13,500,000 = 1,080,000, more than the cash that is left. ③ MUC gets all of it: 820,000 EUR. ▪ WHY: The 0.82m left after interest is below MUC's 8% return, so MUC gets all of it [TUT4:4-2, T6-p39] ▪ TYPICAL MISTAKES: b) the cash is split 75/25 by capital share; c) the full 8% is paid, although there is not enough cash; d) the interest is not subtracted first. ▪ ASKED IN: SS 2024 Q17, WS 2024/25 Q14, WS 2025/26 Q20, SS 2026 Q21. More: Solutions T6, EX49."},
+  {"id": 501, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 90,000,000 EUR, 50% debt from Landesbank Bayern (interest-only, 4%). Equity: MUC 80%, LBI 20%. Sale after 5 years for 120,000,000. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 5% on contributed capital (noncumulative), rest 50/50. Sale proceeds: first MUC initial capital, then LBI initial capital, then 75% MUC / 25% LBI. Cash flow before debt service: year 1: 4,000,000; year 2: 5,000,000; years 3 to 5: 6,000,000 each. QUESTION: Determine the Cashflow to LBI Development Inc. in year 2. ✏️ Calculate first, then compare.", "options": ["1,285,000 EUR", "640,000 EUR", "320,000 EUR", "450,000 EUR"], "answer": 2, "explanation": "SOLUTION: ① Cash after interest = 5,000,000 − 1,800,000 = 3,200,000. ② MUC's 8% return = 2,880,000, so 320,000 is left. ③ LBI's 5% return would be 450,000, so LBI gets only what is left: 320,000 EUR. ▪ WHY: After interest and MUC's 8% return only 0.32m is left, and it goes to LBI [TUT4:4-2, T6-p39] ▪ TYPICAL MISTAKES: a) the interest is not subtracted first; b) the cash is split 80/20 by capital share; d) the full 5% is paid, although there is not enough cash. ▪ ASKED IN: WS 2023/24 Q20. More: Solutions T6, EX50."},
+  {"id": 502, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 60,000,000 EUR, 70% debt (interest-only, 4%). Equity: MUC 75%, LBI 25%. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 15% on contributed capital (noncumulative), rest 50/50. Cash flow before debt service: year 1: 2,500,000; year 2: 5,000,000; year 3: 6,000,000. QUESTION: Determine the Cashflow to LBI Development Inc. in year 2. ✏️ Calculate first, then compare.", "options": ["1,120,000 EUR", "2,297,500 EUR", "1,457,500 EUR", "1,327,500 EUR"], "answer": 2, "explanation": "SOLUTION: ① Cash after interest = 5,000,000 − 1,680,000 = 3,320,000. ② MUC's 8% return = 1,080,000, so 2,240,000 is left. ③ LBI's 15% return = 15% × 4,500,000 = 675,000, so 1,565,000 is left. ④ LBI gets 675,000 + 50% × 1,565,000 = 1,457,500 EUR. ▪ WHY: LBI gets its 15% return plus half of what is then left [TUT4:4-2, T6-p39] ▪ TYPICAL MISTAKES: a) LBI's own 15% return is forgotten; the rest after MUC is split 50/50; b) the interest is not subtracted first; d) MUC's shortfall of year 1 is paid later, but the return is noncumulative. ▪ ASKED IN: SS 2024 Q18, WS 2024/25 Q15, WS 2025/26 Q21, SS 2026 Q22. More: Solutions T6, EX50."},
+  {"id": 511, "question": "Joint venture MUC Real Estate Fund and LBI Development Inc., student housing in Munich. Investment 90,000,000 EUR, 50% debt from Landesbank Bayern (interest-only, 4%). Equity: MUC 80%, LBI 20%. Sale after 5 years for 120,000,000. Operations: MUC gets 8% on contributed capital (noncumulative), then LBI 5% on contributed capital (noncumulative), rest 50/50. Sale proceeds: first MUC initial capital, then LBI initial capital, then 75% MUC / 25% LBI. Cash flow before debt service: year 1: 4,000,000; year 2: 5,000,000; years 3 to 5: 6,000,000 each. QUESTION: Determine the NPV of this project for LBI Development Inc. assuming a discount rate of 5% ✏️ Calculate first, then compare.", "options": ["10,475,000.00 EUR", "15,219,109.17 EUR", "15,404,439.80 EUR", "6,404,439.80 EUR"], "answer": 3, "explanation": "SOLUTION: ① Year 0: −9,000,000. Year 1: 0. Year 2: 320,000. ② Years 3 to 5: 6,000,000 − 1,800,000 − 2,880,000 − 450,000 = 870,000; LBI gets 450,000 + 435,000 = 885,000. ③ Sale: 120,000,000 − 45,000,000 loan − 36,000,000 − 9,000,000 = 30,000,000; LBI gets 9,000,000 + 25% × 30,000,000 = 16,500,000. ④ NPV = −9,000,000 + 320,000 / 1.05² + 885,000 / 1.05³ + 885,000 / 1.05⁴ + 17,385,000 / 1.05⁵ = 6,404,439.80 EUR. ▪ WHY: Discount LBI's cash flows at 5%; sale money is split after repaying the loan [T3-p36, T6-p27] ▪ TYPICAL MISTAKES: a) the cash flows are not discounted; b) the loan of 45,000,000 is not repaid before the sale money is split; c) LBI's own investment of 9,000,000 is left out. ▪ ⚠️ CHECK: The question does not mention the loan repayment; it is assumed as on slide T6-p27. ▪ ASKED IN: WS 2023/24 Q21. More: Solutions T6, EX51."},
+  {"id": 521, "question": "Joint venture ABC Fund (80m EUR) and Newtown Development Inc. (20m EUR), no debt. NOI 7m per year, sale at the end of year 5 for 150m. Operations: ABC 80%, then Newtown 20% (noncumulative). Sale proceeds: first ABC initial capital, then Newtown initial capital, then ABC a 12% IRR preference, then 40% ABC / 60% Newtown. QUESTION: What is the result for the total cash flow of the ABC fund in year 2? ✏️ Calculate first, then compare.", "options": ["2.8m EUR", "3.5m EUR", "7m EUR", "5.6m EUR"], "answer": 3, "explanation": "SOLUTION: ① ABC's share of the operations = 80% × 7m = 5.6m EUR. ▪ WHY: Operating cash flow is split by capital share: 80% of 7m [T6-p19] ▪ TYPICAL MISTAKES: a) the 40% from the sale rule is used; b) the cash flow is split 50/50; c) this is the full operating cash flow of both partners. ▪ ASKED IN: SS 2021 Q15. More: Solutions T6, EX52."},
+  {"id": 522, "question": "Joint venture ABC Fund (80m EUR) and Newtown Development Inc. (20m EUR), no debt. NOI 7m per year, sale at the end of year 5 for 150m. Operations: ABC 80%, then Newtown 20% (noncumulative). Sale proceeds: first ABC initial capital, then Newtown initial capital, then ABC a 12% IRR preference, then 40% ABC / 60% Newtown. QUESTION: What is the result for the cash flow from Disposal of the ABC fund in year 3? ✏️ Calculate first, then compare.", "options": ["24m EUR", "5.6m EUR", "0 EUR", "16m EUR"], "answer": 2, "explanation": "SOLUTION: ① The property is sold at the end of year 5, so the sale cash flow in year 3 is 0. ▪ WHY: The property is sold in year 5, so year 3 has no sale cash flow [T6-p19] ▪ TYPICAL MISTAKES: a) 80% of the sale price is spread over five years; b) this is the operating cash flow, not the cash flow from the sale; d) the capital of 80m is spread over five years. ▪ ASKED IN: SS 2021 Q16. More: Solutions T6, EX52."},
+  {"id": 523, "question": "Joint venture ABC Fund (80m EUR) and Newtown Development Inc. (20m EUR), no debt. NOI 7m per year, sale at the end of year 5 for 150m. Operations: ABC 80%, then Newtown 20% (noncumulative). Sale proceeds: first ABC initial capital, then Newtown initial capital, then ABC a 12% IRR preference, then 40% ABC / 60% Newtown. QUESTION: What is the result for the cash flow from Disposal of the ABC fund in year 5? ✏️ Calculate first, then compare.", "options": ["105.411m EUR", "100m EUR", "115.247m EUR", "120m EUR"], "answer": 2, "explanation": "SOLUTION: ① Capital back: 80m to ABC, 20m to Newtown, so 50m is left. ② Amount x that lifts ABC to a 12% IRR: −80 + 5.6 × 3.604776 + (80 + x) / 1.12⁵ = 0, so x = 25.411m. ③ Rest = 50 − 25.411 = 24.589m; ABC gets 40% = 9.835m. ④ ABC in total = 80 + 25.411 + 9.835 = 115.247m EUR. ▪ WHY: Capital back + amount that lifts ABC to a 12% IRR + 40% of the rest [T6-p19, T6-p20] ▪ TYPICAL MISTAKES: a) ABC's 40% of the rest is left out; b) the 12% IRR preference is skipped; d) the sale price is split 80/20 by capital share. ▪ ASKED IN: SS 2021 Q17. More: Solutions T6, EX52."},
+  {"id": 524, "question": "Joint venture ABC Fund (80m EUR) and Newtown Development Inc. (20m EUR), no debt. NOI 7m per year, sale at the end of year 5 for 150m. Operations: ABC 80%, then Newtown 20% (noncumulative). Sale proceeds: first ABC initial capital, then Newtown initial capital, then ABC a 12% IRR preference, then 40% ABC / 60% Newtown. QUESTION: What is the result for the total cash flow of the Newton development Inc. in year 4? ✏️ Calculate first, then compare.", "options": ["3.5m EUR", "7m EUR", "1.4m EUR", "4.2m EUR"], "answer": 2, "explanation": "SOLUTION: ① Newtown's share of the operations = 20% × 7m = 1.4m EUR. ▪ WHY: Operating cash flow is split by capital share: 20% of 7m [T6-p19] ▪ TYPICAL MISTAKES: a) the cash flow is split 50/50; b) this is the full operating cash flow of both partners; d) the 60% from the sale rule is used. ▪ ASKED IN: SS 2021 Q18. More: Solutions T6, EX52."},
+  {"id": 525, "question": "Joint venture ABC Fund (80m EUR) and Newtown Development Inc. (20m EUR), no debt. NOI 7m per year, sale at the end of year 5 for 150m. Operations: ABC 80%, then Newtown 20% (noncumulative). Sale proceeds: first ABC initial capital, then Newtown initial capital, then ABC a 12% IRR preference, then 40% ABC / 60% Newtown. QUESTION: What is the result for the total cash flow of the Newton development Inc. in year 5? ✏️ Calculate first, then compare.", "options": ["51.4m EUR", "34.753m EUR", "31.4m EUR", "36.153m EUR"], "answer": 3, "explanation": "SOLUTION: ① Operations: 20% × 7m = 1.4m. ② Sale: capital back 20m; rest after ABC's 12% IRR = 50 − 25.411 = 24.589m; 60% of it = 14.753m. ③ Newtown in total = 1.4 + 20 + 14.753 = 36.153m EUR. ▪ WHY: 1.4m from operations + 20m capital back + 60% of the rest [T6-p19, T6-p20] ▪ TYPICAL MISTAKES: a) ABC's 12% IRR preference is skipped; b) the operating cash flow of year 5 is left out; c) the whole cash flow is split 80/20 by capital share. ▪ ASKED IN: SS 2021 Q19. More: Solutions T6, EX52."},
+  {"id": 526, "question": "Joint venture ABC Fund (80m EUR) and Newtown Development Inc. (20m EUR), no debt. NOI 7m per year, sale at the end of year 5 for 150m. Operations: ABC 80%, then Newtown 20% (noncumulative). Sale proceeds: first ABC initial capital, then Newtown initial capital, then ABC a 12% IRR preference, then 40% ABC / 60% Newtown. QUESTION: What is the result for the cash flow from Disposal of the Newton development Inc. in year 5? ✏️ Calculate first, then compare.", "options": ["30m EUR", "34.753m EUR", "50m EUR", "36.153m EUR"], "answer": 1, "explanation": "SOLUTION: ① Capital back = 20m; rest after ABC's 12% IRR = 50 − 25.411 = 24.589m. ② Newtown = 20 + 60% × 24.589 = 34.753m EUR. ▪ WHY: 20m capital back + 60% of what is left after ABC's 12% IRR [T6-p19, T6-p20] ▪ TYPICAL MISTAKES: a) the sale price is split 80/20 by capital share; c) ABC's 12% IRR preference is skipped; d) the operating cash flow of year 5 is included. ▪ ASKED IN: SS 2021 Q20. More: Solutions T6, EX52."}
+];
+
+/* Antworten von Claude bestimmt – bitte einmal fachlich prüfen. */
+const ANSWERS_NEED_VERIFICATION = true;
+
+/* ===================== Leitner-Logik ===================== */
+const NUM_BOXES = 5;
+const BOX_META = [
+  { name: "Box 1", desc: "Nicht gelernt", color: "#dc2626" },
+  { name: "Box 2", desc: "Kaum gelernt", color: "#ea580c" },
+  { name: "Box 3", desc: "Teilweise gelernt", color: "#d97706" },
+  { name: "Box 4", desc: "Gut gelernt", color: "#65a30d" },
+  { name: "Box 5", desc: "Gemeistert", color: "#16a34a" }
+];
+const STORAGE_KEY = "lernkarten-sem-re-t6-v1";
+
+let progress = loadProgress();
+
+function loadProgress() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) { saved = {}; }
+  const p = {};
+  for (const c of CARDS) {
+    const box = saved[c.id];
+    p[c.id] = (Number.isInteger(box) && box >= 1 && box <= NUM_BOXES) ? box : 1;
+  }
+  return p;
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+function cardsInBox(n) { return CARDS.filter(c => progress[c.id] === n); }
+function promote(card) { progress[card.id] = Math.min(NUM_BOXES, progress[card.id] + 1); saveProgress(); }
+function demote(card)  { progress[card.id] = 1; saveProgress(); }
+
+/* ===================== DOM refs ===================== */
+const $ = id => document.getElementById(id);
+const overviewEl = $("overview"), trainingEl = $("training");
+const flipCard = $("flipCard"), judgeBtns = $("judgeBtns"), doneScreen = $("doneScreen");
+
+/* ===================== Overview ===================== */
+function renderOverview() {
+  const list = $("boxList");
+  list.innerHTML = "";
+  for (let i = 1; i <= NUM_BOXES; i++) {
+    const cards = cardsInBox(i);
+    const meta = BOX_META[i - 1];
+    const btn = document.createElement("button");
+    btn.className = "box";
+    btn.disabled = cards.length === 0;
+    btn.innerHTML =
+      '<div class="box-badge" style="background:' + meta.color + '">' + i + '</div>' +
+      '<div class="box-info"><div class="name">' + meta.name + '</div>' +
+      '<div class="desc">' + meta.desc + '</div></div>' +
+      '<div class="box-count">' + cards.length + '</div>';
+    btn.addEventListener("click", () => startTraining(cards, meta.name));
+    list.appendChild(btn);
+  }
+  $("trainAllBtn").disabled = CARDS.length === 0;
+}
+
+/* ===================== Training ===================== */
+let queue = [], current = null, sessionLabel = "", stats = { yes: 0, no: 0 };
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startTraining(cards, label) {
+  if (!cards.length) return;
+  queue = shuffle(cards);
+  sessionLabel = label;
+  stats = { yes: 0, no: 0 };
+  overviewEl.classList.add("hidden");
+  trainingEl.classList.add("active");
+  doneScreen.classList.remove("visible");
+  nextCard();
+}
+
+function nextCard() {
+  if (!queue.length) { finishSession(); return; }
+  current = queue.shift();
+  flipCard.classList.remove("flipped");
+  judgeBtns.classList.remove("visible");
+  flipCard.style.display = "";
+  renderCard(current);
+  updateProgressText();
+}
+
+function renderCard(card) {
+  $("qFront").textContent = card.question;
+  $("qBack").textContent = card.question;
+
+  const letters = "abcdefgh";
+  const front = $("optsFront"), back = $("optsBack");
+  front.innerHTML = ""; back.innerHTML = "";
+
+  if (Array.isArray(card.options) && card.options.length) {
+    card.options.forEach((opt, i) => {
+      const liF = document.createElement("li");
+      liF.textContent = letters[i] + ") " + opt;
+      front.appendChild(liF);
+      const liB = document.createElement("li");
+      liB.textContent = letters[i] + ") " + opt;
+      if (i === card.answer) liB.classList.add("correct");
+      back.appendChild(liB);
+    });
+  } else if (typeof card.answer === "string") {
+    const liB = document.createElement("li");
+    liB.classList.add("correct");
+    liB.textContent = card.answer;
+    back.appendChild(liB);
+  }
+
+  $("explanation").textContent = card.explanation || "";
+  $("explanation").style.display = card.explanation ? "" : "none";
+  $("verifyNote").textContent = ANSWERS_NEED_VERIFICATION
+    ? "Hinweis: Lösung von Claude bestimmt – bitte einmal verifizieren." : "";
+  $("cardMeta").textContent = "Karte #" + card.id + " · aktuell in Box " + progress[card.id];
+}
+
+function updateProgressText() {
+  const total = stats.yes + stats.no + queue.length + 1;
+  const pos = stats.yes + stats.no + 1;
+  $("progressText").textContent = sessionLabel + " · Karte " + pos + " / " + total;
+}
+
+flipCard.addEventListener("click", () => {
+  if (!flipCard.classList.contains("flipped")) {
+    flipCard.classList.add("flipped");
+    judgeBtns.classList.add("visible");
+  }
+});
+
+$("btnYes").addEventListener("click", () => { stats.yes++; promote(current); nextCard(); });
+$("btnNo").addEventListener("click", () => { stats.no++; demote(current); nextCard(); });
+
+function finishSession() {
+  flipCard.style.display = "none";
+  judgeBtns.classList.remove("visible");
+  $("progressText").textContent = sessionLabel;
+  $("cardMeta").textContent = "";
+  $("doneStats").textContent =
+    stats.yes + " gewusst · " + stats.no + " nicht gewusst";
+  doneScreen.classList.add("visible");
+}
+
+function backToOverview() {
+  trainingEl.classList.remove("active");
+  overviewEl.classList.remove("hidden");
+  doneScreen.classList.remove("visible");
+  flipCard.style.display = "";
+  renderOverview();
+}
+$("backBtn").addEventListener("click", backToOverview);
+$("doneBackBtn").addEventListener("click", backToOverview);
+
+$("trainAllBtn").addEventListener("click", () => startTraining(CARDS, "Alle Karten"));
+
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Gesamten Lernfortschritt zurücksetzen?")) {
+    for (const c of CARDS) progress[c.id] = 1;
+    saveProgress();
+    renderOverview();
+  }
+});
+
+renderOverview();
+</script>
+</body>
+</html>

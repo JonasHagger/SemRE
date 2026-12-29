@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3 Time value, loans, pro forma</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<main>
+<h1>T3 Time value, loans, pro forma: solutions</h1>
+<p class="lede">Solve the cards first. Tap a question to open its solution. Sources: T3-p21 = slide deck 3, slide 21; S = lecture summary; TUT = tutorial; Z8 = student summary for week 8. All answers were worked out by Claude, there is no official key.</p>
+<div class="toc"><a href="#EX18">EX18</a><a href="#EX19">EX19</a><a href="#EX20">EX20</a><a href="#EX21">EX21</a><a href="#EX22">EX22</a><a href="#EX23">EX23</a><a href="#EX24">EX24</a><a href="#EX25">EX25</a><a href="#EX26">EX26</a><a href="#EX27">EX27</a><a href="#EX28">EX28</a><a href="#EX29">EX29</a><a href="#EX30">EX30</a><a href="#EX31">EX31</a><a href="#EX32">EX32</a><a href="#EX33">EX33</a><a href="#EX34">EX34</a><a href="#EX44">EX44</a></div>
+<section id="EX18"><h2><small>EX18</small>Present value of a delayed annuity (first payment in period 4)</h2><p class="src">Sources: T3-p22, T3-p21, T3-p10, S3-p02</p>
+<div class="fo"><p>PV = <span class="fr"><span>CF</span><span>r</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + r)<sup>7</sup></span></span>) − <span class="fr"><span>CF</span><span>r</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + r)<sup>3</sup></span></span>)</p></div>
+<p class="bg">Annuity over 7 periods minus annuity over the first 3 periods leaves the payments in periods 4 to 7. Trap: the sum from t=4 to 7 looks right, but the exponent is NEGATIVE in the denominator, so it compounds instead of discounting.</p>
+<details><summary>#181 · SS 2023 Q9, SS 2025 Q12, WS 2025/26 Q16</summary>
+<p class="q"><b>Question:</b> Which formula can be used to calculate the present value (PV) of the depicted cash flow stream? (r = cost of capital for one period) Cash flow: periods 1 to 3: 0; periods 4 to 7: CF each.</p>
+<p class="ans">a) CF/r × ([1 − 1/(1+r)⁷] − [1 − 1/(1+r)³])</p>
+<ol><li>PV of payments 1 to 7 = <span class="fr"><span>CF</span><span>r</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + r)<sup>7</sup></span></span>)</li><li>PV of payments 1 to 3 = <span class="fr"><span>CF</span><span>r</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + r)<sup>3</sup></span></span>)</li><li>The difference leaves payments 4 to 7. The two sum formulas have a negative exponent, so they compound instead of discounting</li></ol>
+<p class="why"><b>Why:</b> Annuity over 7 periods minus annuity over 3 leaves the payments in 4 to 7 [T3-p21]</p>
+</details>
+</section>
+<section id="EX19"><h2><small>EX19</small>Formula for the present value of a growing annuity</h2><p class="src">Sources: T3-p27, T3-p28, S3-p02</p>
+<div class="fo"><p>PV = <span class="fr"><span>CF</span><span>r − g</span></span> × (1 − <span class="fr"><span>(1 + g)<sup>T</sup></span><span>(1 + r)<sup>T</sup></span></span>)</p></div>
+<p class="bg">PV = CF/(r-g) × [1 − ((1+g)/(1+r))^T]; multiplied out this is option b.</p>
+<details><summary>#191 · SS 2022 Q3</summary>
+<p class="q"><b>Question:</b> Which formula can be used to calculate the present value of a growing annuity? (CF = cash flow, r = cost of capital for one period, T = number of periods, g = growth rate)</p>
+<p class="ans">b) CF/(r-g) − CF × (1+g)ᵀ / ((r-g) × (1+r)ᵀ)</p>
+<ol><li>PV = <span class="fr"><span>CF</span><span>r − g</span></span> × (1 − <span class="fr"><span>(1 + g)<sup>T</sup></span><span>(1 + r)<sup>T</sup></span></span>)</li><li>Multiplied out: PV = <span class="fr"><span>CF</span><span>r − g</span></span> − <span class="fr"><span>CF × (1 + g)<sup>T</sup></span><span>(r − g) × (1 + r)<sup>T</sup></span></span></li></ol>
+<p class="why"><b>Why:</b> This is the growing annuity formula, multiplied out [T3-p27]</p>
+</details>
+</section>
+<section id="EX20"><h2><small>EX20</small>IRR: find the incorrect statement</h2><p class="src">Sources: T3-p39, S3-p02</p>
+<p class="bg">The IRR makes the NPV EQUAL to zero, not greater than zero.</p>
+<details><summary>#201 · SS 2023 Q10, SS 2025 Q13</summary>
+<p class="q"><b>Question:</b> Internal Rate of Return (IRR): Which of the following statements concerning the IRR is not correct?</p>
+<p class="ans">a) The IRR is the rate of return of a project which makes the net present value (NPV) &gt; 0.</p>
+<p class="why"><b>Why:</b> The IRR makes the NPV exactly zero, not greater than zero [T3-p39]</p>
+</details>
+</section>
+<section id="EX21"><h2><small>EX21</small>Pro forma: fill the gaps from PGI to PBTCF</h2><p class="src">Sources: S3-p03, T3-p44, S3-p02</p>
+<p class="bg">PGI − vacancy allowance + other income = EGI; EGI − operating expenses = NOI; NOI − capital improvement expenses = PBTCF.</p>
+<details><summary>#211 · SS 2023 Q5, WS 2024/25 Q7, SS 2025 Q7, WS 2025/26 Q10</summary>
+<p class="q"><b>Question:</b> How can the Property before tax cash flow (PBTCF) be obtained? Choose the correct solution for the placeholder numbers 1-4. Scheme: PGI; minus [1]; [2] Other Income; [3] EGI; minus OE; = NOI; minus [4]; = PBTCF.</p>
+<p class="ans">b) 1: Vacancy Allowance (VA), 2: +, 3: =, 4: Capital improvement expenses (Capex)</p>
+<p class="why"><b>Why:</b> PGI − vacancy + other income = EGI; EGI − OE = NOI; NOI − capex = PBTCF [S3-p03, T3-p44]</p>
+</details>
+</section>
+<section id="EX22"><h2><small>EX22</small>Maximum price: constant NOI plus resale at a multiple of the purchase price</h2><p class="src">Sources: T3-p36, T3-p21, T3-p07, T3-p34, TUT1:4-4</p>
+<div class="fo"><p>P = <span class="fr"><span>NOI × AF</span><span>1 − <span class="fr"><span>f</span><span>(1 + r)<sup>T</sup></span></span></span></span></p><p>AF = <span class="fr"><span>1</span><span>r</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + r)<sup>T</sup></span></span>)</p><p>f = <span class="fr"><span>resale value</span><span>purchase price</span></span></p></div>
+<p class="bg">Set NPV = 0: P = NOI × annuity factor(r, T) + f*P/(1+r)^T, with f = resale value / purchase price. Solve: P = NOI × annuity factor / (1 − f/(1+r)^T). Trap: do not value the resale as NOI/r; the resale value depends on the price P.</p>
+<details><summary>#221 · SS 2023 Q24, SS 2025 Q31</summary>
+<p class="q"><b>Question:</b> A property is expected to produce a constant net operating income (NOI) of 55,000$ per year in perpetuity. An investor interested in purchasing the property plans to hold it for 20 years. The investor assumes the property doubles in value (100% appreciation) over this period. The discount rate is 7%. Calculate the maximum price an investor should be willing to pay for the property!</p>
+<p class="ans">b) 1,205,953.26 $</p>
+<ol><li>Set the NPV to zero: P = 55,000 × AF + <span class="fr"><span>2 × P</span><span>1.07<sup>20</sup></span></span></li><li>Annuity factor AF = <span class="fr"><span>1</span><span>0.07</span></span> × (1 − <span class="fr"><span>1</span><span>1.07<sup>20</sup></span></span>) = 10.594014</li><li>Solve for P: P = <span class="fr"><span>55,000 × 10.594014</span><span>1 − 2 / 1.07<sup>20</sup></span></span> = <span class="fr"><span>582,670.78</span><span>0.483162</span></span> = 1,205,953.26 $</li></ol>
+<p class="why"><b>Why:</b> NPV = 0: price = PV of NOI + PV of resale, with resale = 2 × price [T3-p36, T3-p21]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>582,670.78 $: the resale is left out</li><li>785,714.29 $: NOI / r is used, so the change in value is ignored</li><li>988,757.79 $: the resale is valued as 2 × NOI / r instead of 2 × price</li></ul></div>
+</details>
+<details><summary>#222 · WS 2023/24 Q11</summary>
+<p class="q"><b>Question:</b> You would like to invest in a multi-family home that is expected to produce a constant net operating income (NOI) of €100,000 per year in perpetuity. You plan to hold it for 10 years and expect the property to appreciate by 25%. The discount rate is 10%. What is the maximum price that you should be willing to pay for the property?</p>
+<p class="ans">b) 1,186,047.56 EUR</p>
+<ol><li>Set the NPV to zero: P = 100,000 × AF + <span class="fr"><span>1.25 × P</span><span>1.10<sup>10</sup></span></span></li><li>Annuity factor AF = <span class="fr"><span>1</span><span>0.10</span></span> × (1 − <span class="fr"><span>1</span><span>1.10<sup>10</sup></span></span>) = 6.144567</li><li>Solve for P: P = <span class="fr"><span>100,000 × 6.144567</span><span>1 − 1.25 / 1.10<sup>10</sup></span></span> = <span class="fr"><span>614,456.71</span><span>0.518071</span></span> = 1,186,047.56 EUR</li></ol>
+<p class="why"><b>Why:</b> NPV = 0: price = PV of NOI + PV of resale, with resale = 1.25 × price [T3-p36, T3-p21]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1,096,385.82 EUR: the resale is valued as 1.25 × NOI / r instead of 1.25 × price</li><li>1,000,000.00 EUR: NOI / r is used, so the change in value is ignored</li><li>614,456.71 EUR: the resale is left out</li></ul></div>
+</details>
+<details><summary>#223 · SS 2024 Q9, SS 2026 Q13</summary>
+<p class="q"><b>Question:</b> You would like to invest in a multi-family home that is expected to produce a constant net operating income (NOI) of €125,000 per year in perpetuity. You plan to hold it for 7 years and expect the property to lose 10% of its value over this time. The discount rate is 6%. What is the maximum price that you should be willing to pay for the property?</p>
+<p class="ans">c) 1,738,199.32 EUR</p>
+<ol><li>Set the NPV to zero: P = 125,000 × AF + <span class="fr"><span>0.9 × P</span><span>1.06<sup>7</sup></span></span></li><li>Annuity factor AF = <span class="fr"><span>1</span><span>0.06</span></span> × (1 − <span class="fr"><span>1</span><span>1.06<sup>7</sup></span></span>) = 5.582381</li><li>Solve for P: P = <span class="fr"><span>125,000 × 5.582381</span><span>1 − 0.9 / 1.06<sup>7</sup></span></span> = <span class="fr"><span>697,797.68</span><span>0.401449</span></span> = 1,738,199.32 EUR</li></ol>
+<p class="why"><b>Why:</b> NPV = 0: price = PV of NOI + PV of resale, with resale = 0.9 × price [T3-p36, T3-p21]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1,944,779.77 EUR: the resale is valued as 0.9 × NOI / r instead of 0.9 × price</li><li>697,797.68 EUR: the resale is left out</li><li>2,083,333.33 EUR: NOI / r is used, so the change in value is ignored</li></ul></div>
+</details>
+<details><summary>#224 · SS 2022 Q13</summary>
+<p class="q"><b>Question:</b> Consider a property that is expected to produce a constant net operating income (NOI) of $150,000 per year in perpetuity. An investor who is considering purchasing the property plans to hold it for 10 years. The investor expects the property to appreciate by 100% (double in value) over this period. The discount rate is 15%. What is the maximum price an investor should be willing to pay for the property?</p>
+<p class="ans">c) 1,488,864.23 $</p>
+<ol><li>Set the NPV to zero: P = 150,000 × AF + <span class="fr"><span>2 × P</span><span>1.15<sup>10</sup></span></span></li><li>Annuity factor AF = <span class="fr"><span>1</span><span>0.15</span></span> × (1 − <span class="fr"><span>1</span><span>1.15<sup>10</sup></span></span>) = 5.018769</li><li>Solve for P: P = <span class="fr"><span>150,000 × 5.018769</span><span>1 − 2 / 1.15<sup>10</sup></span></span> = <span class="fr"><span>752,815.29</span><span>0.505631</span></span> = 1,488,864.23 $</li></ol>
+<p class="why"><b>Why:</b> NPV = 0: price = PV of NOI + PV of resale, with resale = 2 × price [T3-p36, TUT1:4-4]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1,000,000.00 $: NOI / r is used, so the change in value is ignored</li><li>1,247,184.71 $: the resale is valued as 2 × NOI / r instead of 2 × price</li><li>752,815.29 $: the resale is left out</li></ul></div>
+</details>
+</section>
+<section id="EX23"><h2><small>EX23</small>Present value of monthly rent paid in advance</h2><p class="src">Sources: T3-p21, T3-p22, TUT1:4-1</p>
+<div class="fo"><p>PV = rent × AF × (1 + i)</p><p>AF = <span class="fr"><span>1</span><span>i</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + i)<sup>n</sup></span></span>)</p><p>i = <span class="fr"><span>yearly rate</span><span>12</span></span></p></div>
+<p class="bg">Annuity with monthly rate r/12 and T*12 payments, times (1 + r/12) because each rent is paid at the BEGINNING of the month.</p>
+<details><summary>#231 · SS 2023 Q19, SS 2025 Q26</summary>
+<p class="q"><b>Question:</b> Tenant A agrees to pay 750$ rent every month (rent will be paid at the beginning of each month) for the next 5.5 years. Calculate the present value of the rent assuming a 6% nominal annual discount rate.</p>
+<p class="ans">d) 42,283.10 $</p>
+<ol><li>Monthly rate = <span class="fr"><span>6%</span><span>12</span></span> = 0.5000%, number of rents = 66</li><li>Annuity factor = <span class="fr"><span>1 − 1 / 1.005000<sup>66</sup></span><span>0.005000</span></span> = 56.096976</li><li>Rent in advance: PV = 750 × 56.096976 × 1.005000 = 42,283.10 $</li></ol>
+<p class="why"><b>Why:</b> Annuity of 66 rents at 0.5%, times 1.005 because rent is paid in advance [T3-p21, TUT1:4-1]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>42,072.73 $: rent is treated as paid at the end of the month</li><li>49,500.00 $: the rents are added up without discounting</li><li>41,129.81 $: one yearly payment is used instead of monthly payments</li></ul></div>
+</details>
+<details><summary>#232 · SS 2022 Q15</summary>
+<p class="q"><b>Question:</b> A tenant offers to sign a lease paying a rent of 1,100 EUR per month, in advance (i.e., the rent will be paid at the beginning of each month), for 5 years. At 8% nominal annual interest compounded monthly, what is the present value of this lease?</p>
+<p class="ans">d) 54,611.95 EUR</p>
+<ol><li>Monthly rate = <span class="fr"><span>8%</span><span>12</span></span> = 0.6667%, number of rents = 60</li><li>Annuity factor = <span class="fr"><span>1 − 1 / 1.006667<sup>60</sup></span><span>0.006667</span></span> = 49.318433</li><li>Rent in advance: PV = 1,100 × 49.318433 × 1.006667 = 54,611.95 EUR</li></ol>
+<p class="why"><b>Why:</b> Annuity of 60 rents at 8%/12, times (1 + 8%/12) for payment in advance [T3-p21, TUT1:4-1]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>54,250.28 EUR: rent is treated as paid at the end of the month</li><li>52,703.77 EUR: one yearly payment is used instead of monthly payments</li><li>66,000.00 EUR: the rents are added up without discounting</li></ul></div>
+</details>
+</section>
+<section id="EX24"><h2><small>EX24</small>Difference in present value: monthly vs annual rent</h2><p class="src">Sources: T3-p21, T3-p22, TUT1:4-1</p>
+<div class="fo"><p>PV = payment × AF, times (1 + rate) if paid in advance</p><p>AF = <span class="fr"><span>1</span><span>i</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + i)<sup>n</sup></span></span>)</p></div>
+<p class="bg">Compute both present values separately: monthly payments with r/12, annual payments with r. Payments in advance get the extra factor (1 + periodic rate).</p>
+<details><summary>#241 · WS 2023/24 Q12</summary>
+<p class="q"><b>Question:</b> You start your studies in civil engineering and want to rent a flat in Munich next to the university for €1,500 per month. For this flat you would have to pay the rent at the beginning of each month. Another option is to stay with your parents who would expect you to pay €6,000 annually at the end of each year for your room. What is the difference in the Present Values of both arrangements when you assume a five year rent period and nominal annual interest rate of 6%?</p>
+<p class="ans">a) 52,702.10 EUR</p>
+<ol><li>Flat: 1,500 × 51.725561 × 1.005 = 77,976.28 (60 months at 0.5%, in advance)</li><li>Parents: 6,000 × 4.212364 = 25,274.18 (5 years at 6%, year end)</li><li>Difference = 77,976.28 − 25,274.18 = 52,702.10 EUR</li></ol>
+<p class="why"><b>Why:</b> Flat: annuity at 6%/12, in advance. Parents: annuity at 6%, year end [T3-p21, TUT1:4-1]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>50,548.37 EUR: 12 × 1,500 = 18,000 is treated as one payment at year end</li><li>51,185.65 EUR: the parents' rent is treated as paid in advance, too</li><li>52,314.16 EUR: the monthly rent is treated as paid at the end of the month</li></ul></div>
+<p class="ck"><b>Check:</b> With the effective annual rate for the parents the result would be 52,817.04 EUR.</p>
+</details>
+<details><summary>#242 · SS 2024 Q10, SS 2026 Q14</summary>
+<p class="q"><b>Question:</b> You have two investment opportunities: You can either buy flat A, which you can rent out for €1,500 per month. The rent would be paid at the end of each month. Or you can buy flat B, which is rented for € 18,000 annually and the rent being paid at the beginning of the year. What is the difference in the Present Values of both arrangements when you assume a ten year investment period and nominal annual interest rate of 4%?</p>
+<p class="ans">a) 3,680.71 EUR (flat B is higher)</p>
+<ol><li>Flat A: 1,500 × 98.770175 = 148,155.26 (120 months at 4%/12, month end)</li><li>Flat B: 18,000 × 8.110896 × 1.04 = 151,835.97 (10 years at 4%, in advance)</li><li>Difference = 151,835.97 − 148,155.26 = 3,680.71 EUR</li></ol>
+<p class="why"><b>Why:</b> Flat A: annuity at 4%/12. Flat B: annuity at 4%, times 1.04 (in advance) [T3-p21, TUT1:4-1]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>2,159.14 EUR (flat A is higher): the yearly rent is treated as paid at year end</li><li>3,186.86 EUR (flat B is higher): flat A is treated as paid in advance, too</li><li>0.00 EUR (both pay 18,000 EUR a year): the timing of the payments is ignored</li></ul></div>
+<p class="ck"><b>Check:</b> With the effective annual rate for flat B the result would be 3,229.61 EUR.</p>
+</details>
+</section>
+<section id="EX25"><h2><small>EX25</small>Valuation with the growing perpetuity</h2><p class="src">Sources: T3-p15, T3-p16, T3-p36, TUT1:4-3</p>
+<div class="fo"><p>Value = <span class="fr"><span>CF</span><span>r − g</span></span></p><p>NPV = value − price</p></div>
+<p class="bg">If income grows at g forever, value = first-year net income / (r − g). NPV = value − purchase price. Operating expenses apply to occupied units only.</p>
+<details><summary>#251 · SS 2023 Q20, SS 2025 Q27</summary>
+<p class="q"><b>Question:</b> An office complex consists of 200 units of which 10% are vacant at any given time. The monthly rent per unit is 1,500$. The operating expenses are 3,000$ per year for each occupied unit. Rents and expenses are expected to grow at 3% per year, the required return is 8.5% and the building value is expected to remain a constant multiple of its net income. Calculate the net present value (NPV) of the deal if the property is purchased for 35,000,000$.</p>
+<p class="ans">a) 14,090,909.09 $</p>
+<ol><li>Occupied units = 200 × 90% = 180</li><li>NOI = 180 × (1,500 × 12 − 3,000) = 2,700,000</li><li>Value = <span class="fr"><span>2,700,000</span><span>8.5% − 3%</span></span> = 49,090,909.09</li><li>NPV = 49,090,909.09 − 35,000,000 = 14,090,909.09 $</li></ol>
+<p class="why"><b>Why:</b> Growing perpetuity: NOI / (8.5% − 3%), then minus the price [T3-p15, T3-p36]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>13,000,000.00 $: operating expenses are charged for the vacant units, too</li><li>19,545,454.55 $: the 10% vacancy is ignored</li><li>-3,235,294.12 $: the growth of 3% is ignored</li></ul></div>
+</details>
+<details><summary>#252 · SS 2021 Q9</summary>
+<p class="q"><b>Question:</b> An apartment building can be well represented as producing net rent of 10 EUR/m2 annually in arrears, with expected annual growth over the long run of 2% per year. Use the constant growth perpetuity formula to estimate the apartment building&#x27;s value (per m2) if the required annual expected total return from the investment is 12%.</p>
+<p class="ans">a) 100.00 EUR per m2</p>
+<ol><li>Value = <span class="fr"><span>CF</span><span>r − g</span></span> = <span class="fr"><span>10</span><span>12% − 2%</span></span> = 100 EUR per m2</li></ol>
+<p class="why"><b>Why:</b> Growing perpetuity: 10 / (12% − 2%) [T3-p15]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>83.33 EUR per m2: the growth of 2% is ignored</li><li>71.43 EUR per m2: growth is added to the return instead of subtracted</li><li>102.00 EUR per m2: the first rent is already increased by 2%</li></ul></div>
+</details>
+</section>
+<section id="EX26"><h2><small>EX26</small>IRR of a five-year property investment</h2><p class="src">Sources: T3-p39, T3-p41, TUT1:4-2</p>
+<div class="fo"><p>0 = − price + sum of <span class="fr"><span>CF<sub>t</sub></span><span>(1 + IRR)<sup>t</sup></span></span></p></div>
+<p class="bg">Find the rate at which the present value of all cash flows equals the price. With given options, insert each rate and take the one with NPV closest to zero.</p>
+<details><summary>#261 · SS 2021 Q1</summary>
+<p class="q"><b>Question:</b> Suppose a certain property is expected to produce net operating cash flows annually as follows, at the end of each of the next five years: 25,000, 40,000, 60,000, 60,000 and 70,000 EUR. In addition, at the end of the fifth year we will assume the property will be sold for 150,000 EUR. If you could get the property for 270,000 EUR, what would be the expected IRR of your investment?</p>
+<p class="ans">b) 11%</p>
+<ol><li>−270,000 + <span class="fr"><span>25,000</span><span>1 + r</span></span> + <span class="fr"><span>40,000</span><span>(1 + r)<sup>2</sup></span></span> + <span class="fr"><span>60,000</span><span>(1 + r)<sup>3</sup></span></span> + <span class="fr"><span>60,000</span><span>(1 + r)<sup>4</sup></span></span> + <span class="fr"><span>220,000</span><span>(1 + r)<sup>5</sup></span></span> = 0</li><li>NPV at 9% = 18,424; at 11% = −1,058; at 15% = −34,880</li><li>The exact IRR is 10.89%, so 11% fits best</li></ol>
+<p class="why"><b>Why:</b> The IRR sets the NPV to zero; of the four options, 11% comes closest [T3-p39]</p>
+</details>
+</section>
+<section id="EX27"><h2><small>EX27</small>NPV of a five-year property investment</h2><p class="src">Sources: T3-p36, T3-p38, T3-p35, TUT1:4-2</p>
+<div class="fo"><p>NPV = − price + sum of <span class="fr"><span>CF<sub>t</sub></span><span>(1 + r)<sup>t</sup></span></span></p></div>
+<p class="bg">Discount every cash flow, add the sale price to the last year, subtract the price paid today.</p>
+<details><summary>#271 · SS 2022 Q14</summary>
+<p class="q"><b>Question:</b> Suppose a certain property is expected to produce net operating cash flows annually as follows, at the end of each of the next five years: 15,000, 16,000, 20,000, 22,000 and 17,000 EUR. In addition, at the end of the fifth year we will assume the property will be (or could be) sold for 220,000 EUR. What is the NPV of a deal in which you would pay 150,000 EUR for the property today assuming the required expected return or discount rate is 12% per year?</p>
+<p class="ans">d) 38,845.13 EUR</p>
+<ol><li>PV of the cash flows = <span class="fr"><span>15,000</span><span>1.12</span></span> + <span class="fr"><span>16,000</span><span>1.12<sup>2</sup></span></span> + <span class="fr"><span>20,000</span><span>1.12<sup>3</sup></span></span> + <span class="fr"><span>22,000</span><span>1.12<sup>4</sup></span></span> + <span class="fr"><span>17,000</span><span>1.12<sup>5</sup></span></span> = 64,011.22</li><li>PV of the sale = <span class="fr"><span>220,000</span><span>1.12<sup>5</sup></span></span> = 124,833.91</li><li>NPV = 64,011.22 + 124,833.91 − 150,000 = 38,845.13 EUR</li></ol>
+<p class="why"><b>Why:</b> NPV = discounted cash flows incl. the sale in year 5, minus the price [T3-p36]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>188,845.13 EUR: the purchase price is not subtracted</li><li>134,011.22 EUR: the sale price is not discounted</li><li>-85,988.78 EUR: the sale in year 5 is left out</li></ul></div>
+</details>
+</section>
+<section id="EX28"><h2><small>EX28</small>Loan with constant payment: find the number of payments</h2><p class="src">Sources: T3-p26, T3-p22</p>
+<div class="fo"><p>n = − <span class="fr"><span>ln(1 − loan × r / payment)</span><span>ln(1 + r)</span></span></p></div>
+<p class="bg">Solve loan = payment/r × [1 − 1/(1+r)^n] for n: n = -ln(1 − loan*r/payment) / ln(1+r).</p>
+<details><summary>#281 · SS 2023 Q17, SS 2025 Q24</summary>
+<p class="q"><b>Question:</b> Person A borrowed 100,000 $ from a bank. The annual interest rate is 6% and the first annual payment from person A is conducted at the end of the first year. Person A makes annual payments of 17,913.50 $ until the borrowed money and the agreed interest payments are paid to the bank. What loan term (or how many annuity payments) did person A and the bank agree on (give 2 decimal places)?</p>
+<p class="ans">b) 7.00 payments</p>
+<ol><li>Loan = payment × annuity factor: 100,000 = 17,913.50 × <span class="fr"><span>1 − 1 / 1.06<sup>n</sup></span><span>0.06</span></span></li><li>Solve for n: n = − <span class="fr"><span>ln(1 − 100,000 × 0.06 / 17,913.50)</span><span>ln(1.06)</span></span> = 7.00</li></ol>
+<p class="why"><b>Why:</b> Loan = payment × annuity factor; solve the factor for the number of years [T3-p26, T3-p22]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>6.52 payments: payments are treated as made at the start of the year</li><li>5.58 payments: interest is ignored: loan / payment</li><li>5.92 payments: interest is added for one year only</li></ul></div>
+</details>
+</section>
+<section id="EX29"><h2><small>EX29</small>Loan with constant payment: amortization share of the last payment</h2><p class="src">Sources: T3-p26, T5-p12, T3-p07, TUT3:1-1</p>
+<div class="fo"><p>Amortization in the last payment = <span class="fr"><span>payment</span><span>1 + r</span></span></p></div>
+<p class="bg">The last payment repays the remaining balance plus one year of interest on it, so amortization = payment/(1+r).</p>
+<details><summary>#291 · SS 2023 Q18, SS 2025 Q25</summary>
+<p class="q"><b>Question:</b> Person A borrowed 200,000 $ from a bank. The agreed interest rate is 5 % and person A promised to pay back the loan in 10 years. The annual payments will be constant and the first payment is made at the end of the first year. The annual payment is 25,900.92$. What amount of money of the last annual payment of person A to the bank is used for amortization of the loan?</p>
+<p class="ans">b) 24,667.54 $</p>
+<ol><li>The last payment clears the last balance B plus one year of interest: 25,900.92 = B × 1.05</li><li>Amortization = B = <span class="fr"><span>25,900.92</span><span>1.05</span></span> = 24,667.54 $</li><li>Check: interest part = 25,900.92 − 24,667.54 = 1,233.38</li></ol>
+<p class="why"><b>Why:</b> The last payment is the last balance plus 5% interest on it, so divide by 1.05 [T5-p12, T3-p07]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>15,900.92 $: this is the amortization in the first payment, not in the last one</li><li>24,605.87 $: 5% is taken from the payment instead of from the last balance</li><li>20,000.00 $: the loan is divided by 10 as if amortization were constant</li></ul></div>
+</details>
+</section>
+<section id="EX30"><h2><small>EX30</small>Annual loan payment and mortgage balance after some years</h2><p class="src">Sources: T3-p26, T3-p21, T3-p22, TUT4:4-1, TUT3:1-1</p>
+<div class="fo"><p>Payment = <span class="fr"><span>loan</span><span>AF for the full term</span></span></p><p>Balance = payment × AF for the years left</p></div>
+<p class="bg">Loan = LTV × cost. Payment = loan / annuity factor(r, full term). Balance = payment × annuity factor(r, REMAINING years).</p>
+<details><summary>#301 · SS 2023 Q21, SS 2025 Q28</summary>
+<p class="q"><b>Case:</b> Developer finances a project costing 1,250,000 $ with a 60%, 15-year loan at 6%, compounded annually. NOI is 60,000 $ in year 1; NOI and property value grow 3% per year. Lender requires an initial debt coverage ratio of at least 1.10. Exit cap rate 7%.</p>
+<p class="q"><b>Question:</b> Determine first the Annual Loan Payment and second the Mortgage Balance of the project for a 4 year period! Please enter both values on the answer sheet!</p>
+<p class="ans">d) payment 77,222.07 $; balance 609,040.80 $</p>
+<ol><li>Loan = 60% × 1,250,000 = 750,000</li><li>Payment = <span class="fr"><span>750,000</span><span>9.712249</span></span> = 77,222.07 $ (annuity factor for 15 years at 6%)</li><li>Balance = PV of the 11 payments left = 77,222.07 × 7.886875 = 609,040.80 $</li></ol>
+<p class="why"><b>Why:</b> Payment = loan / annuity factor [T3-p26]; balance = PV of the 11 payments left [T3-p21]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>payment 77,222.07 $; balance 441,111.71 $: the full payments are subtracted, although part of them is interest</li><li>payment 77,222.07 $; balance 267,582.64 $: the 4 years already paid are used instead of the 11 years left</li><li>payment 128,703.45 $; balance 1,015,068.01 $: the loan is taken as 100% of the cost</li></ul></div>
+</details>
+<details><summary>#302 · SS 2022 Q16</summary>
+<p class="q"><b>Case:</b> Developer finances a project costing 2,000,000 EUR with a 70%, 25-year loan at 8%, compounded annually. NOI is 140,000 EUR in year 1; NOI and value grow 4% per year. Required initial debt coverage ratio 1.20. Exit cap rate 8%.</p>
+<p class="q"><b>Question:</b> Determine the Annual Loan Payment and the Mortgage Balance of the project for a five year period!</p>
+<p class="ans">b) payment 131,150.29 EUR; balance 1,287,652.89 EUR</p>
+<ol><li>Loan = 70% × 2,000,000 = 1,400,000</li><li>Payment = <span class="fr"><span>1,400,000</span><span>10.674776</span></span> = 131,150.29 EUR (annuity factor for 25 years at 8%)</li><li>Balance = PV of the 20 payments left = 131,150.29 × 9.818147 = 1,287,652.89 EUR</li></ol>
+<p class="why"><b>Why:</b> Payment = loan / annuity factor [T3-p26]; balance = PV of the 20 payments left [T3-p21]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>payment 187,357.56 EUR; balance 1,839,504.12 EUR: the loan is taken as 100% of the cost</li><li>payment 131,150.29 EUR; balance 523,645.08 EUR: the 5 years already paid are used instead of the 20 years left</li><li>payment 131,150.29 EUR; balance 744,248.55 EUR: the full payments are subtracted, although part of them is interest</li></ul></div>
+</details>
+</section>
+<section id="EX31"><h2><small>EX31</small>Partially amortizing loan with balloon: payment and balance</h2><p class="src">Sources: S2-p02, T3-p21, T3-p07, T3-p22, TUT3:1-2</p>
+<div class="fo"><p>Payment = <span class="fr"><span>loan − PV of the balloon</span><span>AF</span></span></p><p>PV of the balloon = <span class="fr"><span>balloon</span><span>(1 + i)<sup>n</sup></span></span></p></div>
+<p class="bg">Loan = payment × annuity factor + balloon/(1+r)^T, all in months. The balance is the present value of the remaining payments plus the present value of the balloon.</p>
+<details><summary>#311 · SS 2021 Q12</summary>
+<p class="q"><b>Case:</b> Constant payment mortgage of 100,000 EUR at 12% for 20 years, monthly payments, partially amortizing with a balloon payment of 50,000 EUR at the end of year 20. The property has a constant NOI of 2,500 EUR per month.</p>
+<p class="q"><b>Question:</b> Calculate the monthly payments.</p>
+<p class="ans">c) 1,050.54 EUR</p>
+<ol><li>Monthly rate = <span class="fr"><span>12%</span><span>12</span></span> = 1%, number of payments = 240</li><li>PV of the balloon = <span class="fr"><span>50,000</span><span>1.01<sup>240</sup></span></span> = 4,590.29</li><li>Payment = <span class="fr"><span>100,000 − 4,590.29</span><span>90.819416</span></span> = 1,050.54 EUR</li></ol>
+<p class="why"><b>Why:</b> Loan = PV of the payments + PV of the balloon; solve for the payment [T3-p21, T3-p07]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>550.54 EUR: the balloon is subtracted without discounting it</li><li>1,000.00 EUR: only the interest of 1% per month is paid</li><li>1,101.09 EUR: the balloon payment is ignored</li></ul></div>
+</details>
+<details><summary>#312 · SS 2021 Q13</summary>
+<p class="q"><b>Case:</b> Constant payment mortgage of 100,000 EUR at 12% for 20 years, monthly payments, partially amortizing with a balloon payment of 50,000 EUR at the end of year 20. The property has a constant NOI of 2,500 EUR per month.</p>
+<p class="q"><b>Question:</b> Suppose the monthly mortgage payments are 1,000 EUR. Calculate the loan balance at the end of year 5.</p>
+<p class="ans">b) 91,660.83 EUR</p>
+<ol><li>Payments left = 240 − 60 = 180</li><li>PV of the payments = 1,000 × 83.321664 = 83,321.66</li><li>PV of the balloon = <span class="fr"><span>50,000</span><span>1.01<sup>180</sup></span></span> = 8,339.17</li><li>Balance = 83,321.66 + 8,339.17 = 91,660.83 EUR</li></ol>
+<p class="why"><b>Why:</b> Balance = PV of the 180 payments left + PV of the balloon [T3-p21, T3-p07]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>133,321.66 EUR: the balloon is not discounted</li><li>83,321.66 EUR: the balloon payment is left out</li><li>72,477.52 EUR: the 60 months already paid are used instead of the 180 months left</li></ul></div>
+<p class="ck"><b>Check:</b> 1,000 is exactly the monthly interest, so rolling the loan forward would leave 100,000 EUR.</p>
+</details>
+</section>
+<section id="EX32"><h2><small>EX32</small>Debt coverage ratio (DCR, DSCR)</h2><p class="src">Sources: TUT3:1-2, TUT4:4-1, TUT1:3-2</p>
+<div class="fo"><p>DCR = <span class="fr"><span>NOI</span><span>debt service</span></span></p></div>
+<p class="bg">DCR = NOI / debt service. NOI grows each year, the loan payment stays constant.</p>
+<details><summary>#321 · SS 2023 Q22, SS 2025 Q29</summary>
+<p class="q"><b>Case:</b> Developer finances a project costing 1,250,000 $ with a 60%, 15-year loan at 6%, compounded annually. NOI is 60,000 $ in year 1; NOI and property value grow 3% per year. Lender requires an initial debt coverage ratio of at least 1.10. Exit cap rate 7%.</p>
+<p class="q"><b>Question:</b> The Annual Loan Payment is assumed to be 55,000$. Determine the Debt Coverage Ratio for period 1 to 4!</p>
+<p class="ans">d) 1.09; 1.12; 1.16; 1.19</p>
+<ol><li>Year 1: DCR = <span class="fr"><span>NOI</span><span>debt service</span></span> = <span class="fr"><span>60,000</span><span>55,000</span></span> = 1.0909</li><li>Each next year × 1.03, because the NOI grows and the payment stays the same</li><li>Result: 1.09; 1.12; 1.16; 1.19</li></ol>
+<p class="why"><b>Why:</b> DCR = NOI / debt service; NOI grows 3% a year, the payment stays the same [TUT4:4-1]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>0.92; 0.89; 0.86; 0.84: the ratio is turned around: debt service / NOI</li><li>1.09; 1.09; 1.09; 1.09: the growth of the NOI is ignored</li><li>1.12; 1.16; 1.19; 1.23: the NOI is already increased in year 1</li></ul></div>
+</details>
+<details><summary>#322 · SS 2022 Q17</summary>
+<p class="q"><b>Case:</b> Developer finances a project costing 2,000,000 EUR with a 70%, 25-year loan at 8%, compounded annually. NOI is 140,000 EUR in year 1; NOI and value grow 4% per year. Required initial debt coverage ratio 1.20. Exit cap rate 8%.</p>
+<p class="q"><b>Question:</b> The Annual Loan Payment is assumed to be 135,000 EUR. Determine the Debt Coverage Ratio for period 1 to 5!</p>
+<p class="ans">b) 1.04; 1.08; 1.12; 1.17; 1.21</p>
+<ol><li>Year 1: DCR = <span class="fr"><span>NOI</span><span>debt service</span></span> = <span class="fr"><span>140,000</span><span>135,000</span></span> = 1.0370</li><li>Each next year × 1.04, because the NOI grows and the payment stays the same</li><li>Result: 1.04; 1.08; 1.12; 1.17; 1.21</li></ol>
+<p class="why"><b>Why:</b> DCR = NOI / debt service; NOI grows 4% a year, the payment stays the same [TUT4:4-1]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1.04; 1.04; 1.04; 1.04; 1.04: the growth of the NOI is ignored</li><li>1.08; 1.12; 1.17; 1.21; 1.26: the NOI is already increased in year 1</li><li>0.96; 0.93; 0.89; 0.86; 0.82: the ratio is turned around: debt service / NOI</li></ul></div>
+</details>
+<details><summary>#323 · SS 2021 Q14</summary>
+<p class="q"><b>Case:</b> Constant payment mortgage of 100,000 EUR at 12% for 20 years, monthly payments, partially amortizing with a balloon payment of 50,000 EUR at the end of year 20. The property has a constant NOI of 2,500 EUR per month.</p>
+<p class="q"><b>Question:</b> Suppose the monthly mortgage payments are 1,000 EUR. Calculate the initial debt service coverage ratio (DSCR).</p>
+<p class="ans">c) 2.50</p>
+<ol><li>DSCR = <span class="fr"><span>NOI</span><span>debt service</span></span> = <span class="fr"><span>2,500</span><span>1,000</span></span> = 2.50 (both per month)</li></ol>
+<p class="why"><b>Why:</b> DSCR = NOI / debt service, here both per month [TUT3:1-2]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>0.40: the ratio is turned around: debt service / NOI</li><li>1.50: the debt service is first subtracted from the NOI</li><li>30.00: a yearly NOI is divided by a monthly payment</li></ul></div>
+</details>
+</section>
+<section id="EX33"><h2><small>EX33</small>Sales price from NOI and exit cap rate</h2><p class="src">Sources: T3-p49, S3-p03, TUT4:4-1, TUT1:4-5</p>
+<div class="fo"><p>Sale price = <span class="fr"><span>NOI of the next year</span><span>exit cap rate</span></span></p></div>
+<p class="bg">Sales price = NOI of the year AFTER the sale / exit cap rate, so the given NOI must first grow by one year.</p>
+<details><summary>#331 · SS 2023 Q23, SS 2025 Q30</summary>
+<p class="q"><b>Case:</b> Developer finances a project costing 1,250,000 $ with a 60%, 15-year loan at 6%, compounded annually. NOI is 60,000 $ in year 1; NOI and property value grow 3% per year. Lender requires an initial debt coverage ratio of at least 1.10. Exit cap rate 7%.</p>
+<p class="q"><b>Question:</b> The Net Operating Income of period 10 is assumed to be 87,000$. Determine the Sales Price of the object in period 10!</p>
+<p class="ans">c) 1,280,142.86 $</p>
+<ol><li>NOI of the next year = 87,000 × 1.03 = 89,610</li><li>Sale price = <span class="fr"><span>NOI of the next year</span><span>exit cap rate</span></span> = <span class="fr"><span>89,610</span><span>7%</span></span> = 1,280,142.86 $</li></ol>
+<p class="why"><b>Why:</b> Sale price = NOI of the next year / exit cap rate, so add 3% growth first [T3-p49]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1,679,895.47 $: the project cost is grown instead of using the cap rate</li><li>1,242,857.14 $: the NOI of the sale year is used instead of the next year</li><li>2,175,000.00 $: growth is subtracted from the cap rate, as in the growing perpetuity</li></ul></div>
+<p class="ck"><b>Check:</b> The question does not say which year's NOI to use; the lecture formula takes the next year.</p>
+</details>
+<details><summary>#332 · SS 2022 Q18</summary>
+<p class="q"><b>Case:</b> Developer finances a project costing 2,000,000 EUR with a 70%, 25-year loan at 8%, compounded annually. NOI is 140,000 EUR in year 1; NOI and value grow 4% per year. Required initial debt coverage ratio 1.20. Exit cap rate 8%.</p>
+<p class="q"><b>Question:</b> The Net Operating Income of period 5 is assumed to be 170,000 EUR. Determine the Sales Price of the object in period 5!</p>
+<p class="ans">c) 2,210,000.00 EUR</p>
+<ol><li>NOI of the next year = 170,000 × 1.04 = 176,800</li><li>Sale price = <span class="fr"><span>NOI of the next year</span><span>exit cap rate</span></span> = <span class="fr"><span>176,800</span><span>8%</span></span> = 2,210,000.00 EUR</li></ol>
+<p class="why"><b>Why:</b> Sale price = NOI of the next year / exit cap rate, so add 4% growth first [T3-p49]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>4,250,000.00 EUR: growth is subtracted from the cap rate, as in the growing perpetuity</li><li>2,433,305.80 EUR: the project cost is grown instead of using the cap rate</li><li>2,125,000.00 EUR: the NOI of the sale year is used instead of the next year</li></ul></div>
+<p class="ck"><b>Check:</b> The question does not say which year's NOI to use; the lecture formula takes the next year.</p>
+</details>
+</section>
+<section id="EX34"><h2><small>EX34</small>Maximum loan amount from NOI and debt coverage ratio</h2><p class="src">Sources: T3-p26, T3-p22, TUT4:4-1</p>
+<div class="fo"><p>Maximum loan = <span class="fr"><span>NOI</span><span>DCR</span></span> × AF</p><p>AF = <span class="fr"><span>1</span><span>r</span></span> × (1 − <span class="fr"><span>1</span><span>(1 + r)<sup>T</sup></span></span>)</p></div>
+<p class="bg">Step 1: maximum annual payment = NOI / DCR. Step 2: loan = payment × annuity factor(r, T).</p>
+<details><summary>#341 · WS 2023/24 Q22</summary>
+<p class="q"><b>Question:</b> The Net Operating Income for your project is assumed to be €420,000 in the first year. The agreed Debt Coverage Ratio for a 10-year, 4% interest rate loan, is 1.60. What is the maximum loan amount that a lender would give to you?</p>
+<p class="ans">b) 2,129,110.14 EUR</p>
+<ol><li>Maximum payment = <span class="fr"><span>NOI</span><span>DCR</span></span> = <span class="fr"><span>420,000</span><span>1.60</span></span> = 262,500</li><li>Annuity factor = <span class="fr"><span>1</span><span>0.04</span></span> × (1 − <span class="fr"><span>1</span><span>1.04<sup>10</sup></span></span>) = 8.110896</li><li>Maximum loan = 262,500 × 8.110896 = 2,129,110.14 EUR</li></ol>
+<p class="why"><b>Why:</b> Max. payment = NOI / DCR [TUT4:4-1]; loan = payment × annuity factor [T3-p26]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>2,625,000.00 EUR: the payments are added up without discounting</li><li>5,450,521.96 EUR: the NOI is multiplied by the ratio instead of divided</li><li>3,406,576.23 EUR: the debt coverage ratio is ignored</li></ul></div>
+<p class="ck"><b>Check:</b> The question does not say that the loan is amortizing; this is assumed.</p>
+</details>
+<details><summary>#342 · SS 2024 Q19, SS 2026 Q23</summary>
+<p class="q"><b>Question:</b> The Net Operating Income for your project is assumed to be €150,000 in the first year. The agreed Debt Coverage Ratio for a 10-year amortizing loan with a 5% interest rate, is 1.50. What is the maximum loan amount that a lender would give to you?</p>
+<p class="ans">a) 772,173.49 EUR</p>
+<ol><li>Maximum payment = <span class="fr"><span>NOI</span><span>DCR</span></span> = <span class="fr"><span>150,000</span><span>1.50</span></span> = 100,000</li><li>Annuity factor = <span class="fr"><span>1</span><span>0.05</span></span> × (1 − <span class="fr"><span>1</span><span>1.05<sup>10</sup></span></span>) = 7.721735</li><li>Maximum loan = 100,000 × 7.721735 = 772,173.49 EUR</li></ol>
+<p class="why"><b>Why:</b> Max. payment = NOI / DCR [TUT4:4-1]; loan = payment × annuity factor [T3-p26]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1,000,000.00 EUR: the payments are added up without discounting</li><li>1,158,260.24 EUR: the debt coverage ratio is ignored</li><li>1,737,390.36 EUR: the NOI is multiplied by the ratio instead of divided</li></ul></div>
+</details>
+</section>
+<section id="EX44"><h2><small>EX44</small>First-year NOI from rent and operating expense share</h2><p class="src">Sources: T3-p44, T3-p45, S3-p03, T3-p47, TUT3:2-3</p>
+<div class="fo"><p>NOI = area × rent × 12 × (1 − share of operating expenses)</p></div>
+<p class="bg">Annual rent = area × rent per m2 per month × 12 = EGI (no vacancy given). NOI = EGI × (1 − operating expense share). Trap: monthly rent times 12.</p>
+<details><summary>#441 · WS 2023/24 Q15</summary>
+<p class="q"><b>Case:</b> MUC Real Estate Fund acquires a property: 2,500 m2 at 40 EUR per m2 per month; operating expenses 20% of EGI; 150,000 EUR reserved for capital improvements; marginal tax rate 30%; depreciation rate 3%; mortgage with 70% LTV, interest only, 10 years, 5%; going-in cap rate 8% on first-year NOI; 25% of acquisition cost allocated to land.</p>
+<p class="q"><b>Question:</b> Determine the first-year Net Operating Income.</p>
+<p class="ans">c) 960,000 EUR</p>
+<ol><li>Rent per year = 2,500 × 40 × 12 = 1,200,000 (= EGI, no vacancy given)</li><li>NOI = 1,200,000 × (1 − 20%) = 960,000 EUR</li></ol>
+<p class="why"><b>Why:</b> Area × monthly rent × 12 = EGI; minus 20% operating expenses = NOI [S3-p03, T3-p45]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>80,000 EUR: this is the NOI of one month</li><li>1,200,000 EUR: operating expenses are not subtracted</li><li>240,000 EUR: these are the operating expenses, not the NOI</li></ul></div>
+</details>
+<details><summary>#442 · SS 2024 Q13, SS 2026 Q17</summary>
+<p class="q"><b>Question:</b> The MUC Real Estate Fund wants to acquire a property. The current rent for the 12,000 m² is €25 per m² per month. The operating expenses are 15% of the effective gross income (EGI) Determine the first-year Net Operating Income.</p>
+<p class="ans">c) 3,060,000 EUR</p>
+<ol><li>Rent per year = 12,000 × 25 × 12 = 3,600,000 (= EGI, no vacancy given)</li><li>NOI = 3,600,000 × (1 − 15%) = 3,060,000 EUR</li></ol>
+<p class="why"><b>Why:</b> Area × monthly rent × 12 = EGI; minus 15% operating expenses = NOI [S3-p03, T3-p45]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>255,000 EUR: this is the NOI of one month</li><li>3,600,000 EUR: operating expenses are not subtracted</li><li>540,000 EUR: these are the operating expenses, not the NOI</li></ul></div>
+</details>
+<details><summary>#443 · WS 2024/25 Q17, WS 2025/26 Q23</summary>
+<p class="q"><b>Question:</b> The MUC Real Estate Fund wants to acquire a property. The current rent for the 5,000 m² is €31 per m² per month. The operating expenses are 18% of the effective gross income (EGI) Determine the first-year Net Operating Income.</p>
+<p class="ans">b) 1,525,200 EUR</p>
+<ol><li>Rent per year = 5,000 × 31 × 12 = 1,860,000 (= EGI, no vacancy given)</li><li>NOI = 1,860,000 × (1 − 18%) = 1,525,200 EUR</li></ol>
+<p class="why"><b>Why:</b> Area × monthly rent × 12 = EGI; minus 18% operating expenses = NOI [S3-p03, T3-p45]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>127,100 EUR: this is the NOI of one month</li><li>334,800 EUR: these are the operating expenses, not the NOI</li><li>1,860,000 EUR: operating expenses are not subtracted</li></ul></div>
+</details>
+</section>
+</main>
+</body>
+</html>

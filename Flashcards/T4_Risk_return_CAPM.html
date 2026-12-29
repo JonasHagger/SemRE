@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T4 Risk, return, CAPM</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card-bg: #ffffff;
+    --text: #1c1e21;
+    --muted: #65676b;
+    --accent: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --radius: 14px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .app { max-width: 560px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 12px 0 20px; }
+  header h1 { font-size: 1.4rem; }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* ---------- Box overview ---------- */
+  .boxes { display: flex; flex-direction: column; gap: 10px; }
+  .box {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .box:active { border-color: var(--accent); }
+  .box[disabled] { opacity: 0.45; cursor: default; }
+  .box-badge {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 1.05rem;
+  }
+  .box-info { flex: 1; }
+  .box-info .name { font-weight: 600; }
+  .box-info .desc { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  .box-count { font-weight: 700; font-size: 1.1rem; color: var(--muted); }
+
+  .train-all {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .train-all:active { opacity: 0.85; }
+  .train-all[disabled] { background: #9db4dd; cursor: default; }
+
+  .reset {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- Training ---------- */
+  .training { display: none; }
+  .training.active { display: block; }
+  .overview.hidden { display: none; }
+
+  .progressbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 0.85rem; color: var(--muted);
+  }
+  .back-btn {
+    border: none; background: none; color: var(--accent);
+    font-size: 0.9rem; cursor: pointer; padding: 6px 0; font-weight: 600;
+  }
+
+  .flip-scene { perspective: 1200px; }
+  .flip-card {
+    display: grid;
+    width: 100%;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  /* Beide Seiten liegen in derselben Grid-Zelle -> die Karte wird
+     automatisch so hoch wie die höhere Seite, kein Scrollen nötig. */
+  .face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .q-text { font-size: 0.95rem; line-height: 1.45; margin-bottom: 12px; }
+  .options { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .options li {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .options li.correct {
+    background: #dcfce7;
+    border: 1.5px solid var(--green);
+    font-weight: 600;
+  }
+  .tap-hint {
+    margin-top: auto; padding-top: 14px;
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+  }
+  .explanation {
+    margin-top: 12px; font-size: 0.85rem; color: var(--muted);
+    line-height: 1.4; border-top: 1px solid var(--bg); padding-top: 10px;
+  }
+  .verify-note {
+    margin-top: 8px; font-size: 0.75rem; color: var(--amber); font-style: italic;
+  }
+
+  .judge {
+    display: none;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .judge.visible { display: flex; }
+  .judge button {
+    flex: 1; padding: 14px; border: none; border-radius: var(--radius);
+    font-size: 0.95rem; font-weight: 600; color: #fff; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .judge .no { background: var(--red); }
+  .judge .yes { background: var(--green); }
+  .judge button:active { opacity: 0.85; }
+
+  .card-meta {
+    text-align: center; margin-top: 12px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  /* ---------- Done screen ---------- */
+  .done {
+    display: none;
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 32px 20px; text-align: center;
+  }
+  .done.visible { display: block; }
+  .done h2 { margin-bottom: 8px; }
+  .done p { color: var(--muted); margin-bottom: 18px; }
+  .done button {
+    padding: 12px 24px; border: none; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<div class="app">
+
+  <!-- ================= OVERVIEW ================= -->
+  <div id="overview" class="overview">
+    <header>
+      <h1>&#127891; T4 Risk, return, CAPM</h1>
+      <p>Leitner-System &middot; Karte antippen zum Umdrehen</p>
+    </header>
+    <div class="boxes" id="boxList"></div>
+    <button class="train-all" id="trainAllBtn">Alle Karten trainieren</button>
+    <button class="reset" id="resetBtn">Fortschritt zur&uuml;cksetzen</button>
+  </div>
+
+  <!-- ================= TRAINING ================= -->
+  <div id="training" class="training">
+    <div class="progressbar">
+      <button class="back-btn" id="backBtn">&larr; &Uuml;bersicht</button>
+      <span id="progressText"></span>
+    </div>
+
+    <div class="flip-scene">
+      <div class="flip-card" id="flipCard">
+        <div class="face front">
+          <div class="face-label">Frage</div>
+          <div class="q-text" id="qFront"></div>
+          <ul class="options" id="optsFront"></ul>
+          <div class="tap-hint">&#128070; Tippen f&uuml;r die L&ouml;sung</div>
+        </div>
+        <div class="face back">
+          <div class="face-label">L&ouml;sung</div>
+          <div class="q-text" id="qBack"></div>
+          <ul class="options" id="optsBack"></ul>
+          <div class="explanation" id="explanation"></div>
+          <div class="verify-note" id="verifyNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="judge" id="judgeBtns">
+      <button class="no" id="btnNo">&#10060; Nicht gewusst</button>
+      <button class="yes" id="btnYes">&#9989; Gewusst</button>
+    </div>
+    <div class="card-meta" id="cardMeta"></div>
+
+    <div class="done" id="doneScreen">
+      <h2>&#127881; Fertig!</h2>
+      <p id="doneStats"></p>
+      <button id="doneBackBtn">Zur &Uuml;bersicht</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   KARTEN-DATEN
+   Neue Karte hinzufügen: einen Block wie unten kopieren und anpassen.
+   - id:       eindeutige Nummer (nicht wiederverwenden!)
+   - question: der Fragetext
+   - options:  Antwortmöglichkeiten (leeres Array [] für offene Fragen)
+   - answer:   Index der richtigen Option (0 = a, 1 = b, 2 = c, 3 = d)
+               oder bei offenen Fragen der Lösungstext als String
+   - explanation: optionale Erklärung (erscheint auf der Rückseite)
+   ===================================================================== */
+const CARDS = [
+  {"id": 351, "question": "Choose the correct Variance of the given returns. Periods 1 to 5: 10, 20, 10, -10, 30. ✏️ Calculate first, then compare.", "options": ["Variance = 220", "Variance = 200", "Variance = 230", "Variance = 190"], "answer": 0, "explanation": "SOLUTION: ① Mean = (10 + 20 + 10 − 10 + 30) / 5 = 12. ② Squared deviations: 4 + 64 + 4 + 484 + 324 = 880. ③ Variance = 880 / (5 − 1) = 220. ▪ WHY: Historic returns: divide the squared deviations by T − 1, so 880 / 4 = 220 [T4-p12] ▪ ASKED IN: SS 2023 Q6, SS 2025 Q8, WS 2025/26 Q11. More: Solutions T4, EX35."},
+  {"id": 361, "question": "The Sharpe-Lintner Capital Asset Pricing Model implies: R_i,t = r_f + beta_i * (E[R_m,t] - r_f) + epsilon_i,t. Please specify the following components: a) R_i,t; b) r_f; c) E[R_m,t] - r_f; d) beta_i * (E[R_m,t] - r_f); e) epsilon_i,t. ✍️ Hint: this was an open question in the exam, not multiple choice.", "options": ["a) total return of asset i; b) risk-free rate; c) market risk premium; d) unsystematic component (firm-specific risk); e) systematic component (risk premium of the asset)", "a) total return of asset i; b) risk-free rate; c) expected return of the market portfolio; d) systematic component (risk premium of the asset); e) unsystematic component (firm-specific risk)", "a) total return of asset i; b) risk-free rate; c) systematic component (risk premium of the asset); d) market risk premium; e) unsystematic component (firm-specific risk)", "a) total return of asset i; b) risk-free rate; c) market risk premium; d) systematic component (risk premium of the asset); e) unsystematic component (firm-specific risk)"], "answer": 3, "explanation": "WHY: CAPM: time value of money + reward for market risk + firm-specific rest [T4-p25, T4-p22] ▪ TYPICAL MISTAKES: a) systematic and unsystematic component are swapped; b) the risk-free rate is not subtracted in c; c) market risk premium and the asset's own risk premium are swapped. ▪ ASKED IN: SS 2022 Q5, SS 2023 Q7, WS 2024/25 Q9. More: Solutions T4, EX36."},
+  {"id": 371, "question": "Security Market Line: The slope of the security market line is equal to…", "options": ["…the risk free rate.", "…the expected return of the market portfolio.", "…the amount of systematic risk.", "…the market risk premium."], "answer": 3, "explanation": "WHY: The SML starts at the risk-free rate; its slope is the market risk premium [T4-p34] ▪ ASKED IN: SS 2023 Q8, SS 2025 Q11. More: Solutions T4, EX37."},
+  {"id": 381, "question": "Systematic Risk is diversifiable. Is that statement correct?", "options": ["Yes, the statement is always correct.", "No, the statement is always wrong.", "The statement is only correct for European markets.", "The statement is only correct for the US market."], "answer": 1, "explanation": "WHY: Only firm-specific risk can be diversified; systematic risk remains [T4-p17] ▪ ASKED IN: SS 2023 Q12, SS 2025 Q14. More: Solutions T4, EX38."},
+  {"id": 382, "question": "Systematic Risk is diversifiable. Is that statement correct?", "options": ["Yes, the statement is correct.", "No, the statement is not correct.", "The statement is only correct for European markets.", "The statement is only correct for the US market."], "answer": 1, "explanation": "WHY: Only firm-specific risk can be diversified; systematic risk remains [T4-p17] ▪ ASKED IN: SS 2022 Q12, WS 2025/26 Q14. More: Solutions T4, EX38."},
+  {"id": 391, "question": "On the basis of the capital asset pricing model: The treasury bill rate is 6% and the expected return on the market portfolio is 6%. Which of the given graphs shows how the expected return varies with beta? (vertical axis: expected return in %, horizontal axis: beta)", "options": ["line rising from 0% to 6% at beta 1, jump to 12%, then horizontal", "empty graph without a line", "horizontal line at 6%", "line rising from 6% at beta 0 to about 13% at beta 2.4"], "answer": 2, "explanation": "SOLUTION: ① E[R] = 6% + β × (6% − 6%) = 6% for every β. ▪ WHY: Market risk premium = 6% − 6% = 0, so β has no effect on the return [T4-p21, T4-p34] ▪ ASKED IN: SS 2023 Q13, WS 2024/25 Q10, SS 2025 Q16, WS 2025/26 Q15. More: Solutions T4, EX39."},
+  {"id": 401, "question": "The current Treasury bill rate is 3%, and the expected return on the market portfolio is 12%. What is the required return on an investment that has three times the systematic risk relative to the market? ✏️ Calculate first, then compare.", "options": ["30%", "39%", "27%", "36%"], "answer": 0, "explanation": "SOLUTION: ① Three times the systematic risk: β = 3. ② E[R] = 3% + 3 × (12% − 3%) = 30%. ▪ WHY: Three times the systematic risk means β = 3: 3% + 3 × (12% − 3%) [T4-p21] ▪ TYPICAL MISTAKES: b) β is multiplied by the full market return, and the risk-free rate is added; c) the risk-free rate is not added; d) β is multiplied by the full market return. ▪ ASKED IN: WS 2023/24 Q13. More: Solutions T4, EX40."},
+  {"id": 402, "question": "Taking the capital asset pricing model (CAPM) as a basis, which of the following statements is correct, if: The risk free rate is 2%, the expected return on the individual asset is 18.2%, and the beta is 2.7. ✏️ Calculate first, then compare.", "options": ["The expected return of the market portfolio is 7%.", "The expected return of the market portfolio is 8%.", "The expected return of the market portfolio is 9%.", "The expected return of the market portfolio is 10%."], "answer": 1, "explanation": "SOLUTION: ① 18.2% = 2% + 2.7 × (E[Rm] − 2%). ② E[Rm] = 2% + (18.2% − 2%) / 2.7 = 8%. ▪ WHY: CAPM solved for the market return: 2% + (18.2% − 2%) / 2.7 [T4-p21] ▪ ASKED IN: WS 2025/26 Q12. More: Solutions T4, EX40."},
+  {"id": 403, "question": "Taking the capital asset pricing model (CAPM) as a basis, which of the following statements is correct, if: The risk free rate is 4%, the expected return on the market portfolio is 12%, and the beta is 0.7. ✏️ Calculate first, then compare.", "options": ["The opportunity costs of capital of this kind of project are 9.2%.", "The opportunity costs of capital of this kind of project are 9.6%.", "The opportunity costs of capital of this kind of project are 10.6%.", "The opportunity costs of capital of this kind of project are 14.6%."], "answer": 1, "explanation": "SOLUTION: ① E[R] = 4% + 0.7 × (12% − 4%) = 9.6%. ▪ WHY: Opportunity cost of capital = CAPM return: 4% + 0.7 × (12% − 4%) [T4-p33] ▪ ASKED IN: SS 2022 Q1. More: Solutions T4, EX40."},
+  {"id": 404, "question": "Which of the following statement is correct if: The risk free rate is 5%, and the expected return on the market portfolio is 12%. Based on capital asset pricing model, an investment with a beta of 0.8 offers an expected return of 9.8%. ✏️ Calculate first, then compare.", "options": ["This project has a positive NPV.", "The opportunity costs of cost of this kind of project are 5.6%.", "The opportunity costs of cost of this kind of project are 10.6%.", "The opportunity costs of cost of this kind of project are 14.6%."], "answer": 2, "explanation": "SOLUTION: ① E[R] = 5% + 0.8 × (12% − 5%) = 10.6%. ② The offered 9.8% is below 10.6%, so the NPV is negative. ▪ WHY: Opportunity cost of capital = CAPM return: 5% + 0.8 × (12% − 5%) [T4-p33, T4-p32] ▪ ASKED IN: SS 2021 Q8. More: Solutions T4, EX40."},
+  {"id": 411, "question": "Your investment has a required return of 8% with a risk-free rate of 2%. What is the Risk Premium of your investment? ✏️ Calculate first, then compare.", "options": ["4%", "5%", "6%", "10%"], "answer": 2, "explanation": "SOLUTION: ① Risk premium = 8% − 2% = 6%. ▪ WHY: Risk premium = required return − risk-free rate [T4-p23, T4-p38] ▪ TYPICAL MISTAKES: a) the two rates are divided; b) this is the average of the two rates; d) the risk-free rate is added instead of subtracted. ▪ ASKED IN: SS 2024 Q11, WS 2024/25 Q20, WS 2025/26 Q26, SS 2026 Q15. More: Solutions T4, EX41."},
+  {"id": 421, "question": "Tired Old Firemen's Pension Fund may buy a property for 4,100,000 EUR. Value in one year: 25% chance (optimistic, upside) 5,000,000; 25% chance (pessimistic, downside) 3,750,000; 50% chance (most likely) 4,100,000. QUESTION: Calculate the expected appreciation return and the standard deviation of the possible appreciation return. ✏️ Calculate first, then compare.", "options": ["mean 3.35%; SD 1.27%", "mean 3.35%; SD 11.29%", "mean 4.47%; SD 15.73%", "mean 6.71%; SD 15.24%"], "answer": 1, "explanation": "SOLUTION: ① Returns: (5,000,000 − 4,100,000) / 4,100,000 = +21.95%; (3,750,000 − 4,100,000) / 4,100,000 = −8.54%; 0%. ② Mean = 25% × 21.95% + 25% × (−8.54%) + 50% × 0% = 3.35%. ③ Variance = 0.25 × (0.2195 − 0.0335)² + 0.25 × (−0.0854 − 0.0335)² + 0.50 × (0 − 0.0335)² = 0.012744. ④ SD = root of the variance = 11.29%. ▪ WHY: Mean = sum of P × return; SD = root of sum of P × (return − mean)² [T4-p08, T4-p06] ▪ TYPICAL MISTAKES: a) the variance is given; the square root is missing; c) the three scenarios get equal weights and T − 1 is used; d) the most likely scenario is left out. ▪ ASKED IN: SS 2022 Q19, SS 2023 Q14, SS 2025 Q20, SS 2025 Q21. More: Solutions T4, EX42."},
+  {"id": 422, "question": "The MUC Real Estate Fund owns a property for which they just received an offer of €5,000,000. Due to the volatility of the market, they are not sure if they should sell the property now or hold it for three more years. To decide what to do, they established three different scenarios: There is a 20% chance that the property will double its value. There is also a 10% chance that the property will lose half of its value. The third scenario is a capital preservation. Calculate the standard deviation of the possible appreciation return. ✏️ Calculate first, then compare.", "options": ["76.38%", "20.25%", "47.43%", "45.00%"], "answer": 3, "explanation": "SOLUTION: ① Returns: +100% (20%), −50% (10%), 0% (70%). ② Mean = 20% × 100% + 10% × (−50%) + 70% × 0% = 15%. ③ Variance = 0.2 × (1 − 0.15)² + 0.1 × (−0.5 − 0.15)² + 0.7 × (0 − 0.15)² = 0.2025. ④ SD = root of 0.2025 = 45.00%. ▪ WHY: SD = root of the weighted squared deviations from 15%; doubling = +100% [T4-p08, T4-p06] ▪ TYPICAL MISTAKES: a) the three scenarios get equal weights and T − 1 is used; b) this is the variance; the square root is missing; c) the mean of 15% is not subtracted. ▪ ASKED IN: SS 2024 Q12, SS 2026 Q16. More: Solutions T4, EX42."},
+  {"id": 423, "question": "The MUC Real Estate Fund owns a property for which they just received an offer of €5,000,000. Due to the volatility of the market, they are not sure if they should sell the property now or hold it for three more years. To decide what to do, they established three different scenarios: There is a 20% chance that the property will double its value. There is also a 10% chance that the property will lose half of its value. The third scenario is a capital preservation. Calculate the expected value of the appreciation return. ✏️ Calculate first, then compare.", "options": ["15.00%", "25.00%", "16.67%", "35.00%"], "answer": 0, "explanation": "SOLUTION: ① Returns: +100% (20%), −50% (10%), 0% (70%). ② Mean = 20% × 100% + 10% × (−50%) + 70% × 0% = 15%. ▪ WHY: Sum of probability × return; doubling = +100%, halving = −50% [T4-p08, T4-p06] ▪ TYPICAL MISTAKES: b) the loss is added instead of subtracted; c) the three scenarios get equal weights; d) doubling is counted as +200% instead of +100%. ▪ ASKED IN: WS 2024/25 Q16, WS 2025/26 Q22. More: Solutions T4, EX42."},
+  {"id": 424, "question": "The MUC Real Estate Fund owns a property for which they just received an offer of €5,000,000. Due to the current volatility of the market, they are not sure if they should sell the property now or hold it for one more year. To decide what to do, they established three different scenarios: There is a 15% chance that the property will appreciate by 30%. There is a 60% chance that the property will still be worth €5,000,000. And there is a 25% chance that the property will lose 10% of its value. Calculate the standard deviation of the possible appreciation return. ✏️ Calculate first, then compare.", "options": ["1.56%", "12.49%", "8.40%", "20.82%"], "answer": 1, "explanation": "SOLUTION: ① Mean = 15% × 30% + 60% × 0% + 25% × (−10%) = 2%. ② Variance = 0.15 × 0.28² + 0.60 × 0.02² + 0.25 × 0.12² = 0.0156. ③ SD = root of 0.0156 = 12.49%. ▪ WHY: SD = root of the probability-weighted squared deviations from the mean 2% [T4-p08] ▪ TYPICAL MISTAKES: a) this is the variance; the square root is missing; c) the deviations are averaged without squaring them; d) the three scenarios get equal weights and T − 1 is used. ▪ ASKED IN: WS 2023/24 Q14. More: Solutions T4, EX42."},
+  {"id": 425, "question": "Tired Old Firemen's Pension Fund may buy a property for 5,000,000 EUR. Value in one year: 25% chance 6,000,000; 25% chance 3,750,000; 50% chance 5,200,000. QUESTION: Compute the expected appreciation return. ✏️ Calculate first, then compare.", "options": ["13.25%", "0.75%", "-1.25%", "-0.33%"], "answer": 1, "explanation": "SOLUTION: ① Returns: (6.0 − 5.0) / 5.0 = +20%; (3.75 − 5.0) / 5.0 = −25%; (5.2 − 5.0) / 5.0 = +4%. ② Mean = 25% × 20% + 25% × (−25%) + 50% × 4% = 0.75%. ▪ WHY: Sum of probability × return; return = change in value / price [T4-p08, T4-p06] ▪ TYPICAL MISTAKES: a) the loss is added instead of subtracted; c) the most likely scenario is left out; d) the three scenarios get equal weights. ▪ ASKED IN: SS 2021 Q10. More: Solutions T4, EX42."},
+  {"id": 426, "question": "Tired Old Firemen's Pension Fund may buy a property for 5,000,000 EUR. Value in one year: 25% chance 6,000,000; 25% chance 3,750,000; 50% chance 5,200,000. QUESTION: Suppose the expected appreciation return is 0.6%. Compute the standard deviation of the possible appreciation return. ✏️ Calculate first, then compare.", "options": ["2.64%", "16.24%", "12.95%", "22.84%"], "answer": 1, "explanation": "SOLUTION: ① Deviations from 0.6%: 19.4%, −25.6%, 3.4%. ② Variance = 0.25 × 0.194² + 0.25 × 0.256² + 0.50 × 0.034² = 0.026371. ③ SD = root of 0.026371 = 16.24%. ▪ WHY: SD = root of the probability-weighted squared deviations from the given 0.6% [T4-p08] ▪ TYPICAL MISTAKES: a) this is the variance; the square root is missing; c) the deviations are averaged without squaring them; d) the three scenarios get equal weights and T − 1 is used. ▪ ASKED IN: SS 2021 Q11. More: Solutions T4, EX42."}
+];
+
+/* Antworten von Claude bestimmt – bitte einmal fachlich prüfen. */
+const ANSWERS_NEED_VERIFICATION = true;
+
+/* ===================== Leitner-Logik ===================== */
+const NUM_BOXES = 5;
+const BOX_META = [
+  { name: "Box 1", desc: "Nicht gelernt", color: "#dc2626" },
+  { name: "Box 2", desc: "Kaum gelernt", color: "#ea580c" },
+  { name: "Box 3", desc: "Teilweise gelernt", color: "#d97706" },
+  { name: "Box 4", desc: "Gut gelernt", color: "#65a30d" },
+  { name: "Box 5", desc: "Gemeistert", color: "#16a34a" }
+];
+const STORAGE_KEY = "lernkarten-sem-re-t4-v1";
+
+let progress = loadProgress();
+
+function loadProgress() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) { saved = {}; }
+  const p = {};
+  for (const c of CARDS) {
+    const box = saved[c.id];
+    p[c.id] = (Number.isInteger(box) && box >= 1 && box <= NUM_BOXES) ? box : 1;
+  }
+  return p;
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+function cardsInBox(n) { return CARDS.filter(c => progress[c.id] === n); }
+function promote(card) { progress[card.id] = Math.min(NUM_BOXES, progress[card.id] + 1); saveProgress(); }
+function demote(card)  { progress[card.id] = 1; saveProgress(); }
+
+/* ===================== DOM refs ===================== */
+const $ = id => document.getElementById(id);
+const overviewEl = $("overview"), trainingEl = $("training");
+const flipCard = $("flipCard"), judgeBtns = $("judgeBtns"), doneScreen = $("doneScreen");
+
+/* ===================== Overview ===================== */
+function renderOverview() {
+  const list = $("boxList");
+  list.innerHTML = "";
+  for (let i = 1; i <= NUM_BOXES; i++) {
+    const cards = cardsInBox(i);
+    const meta = BOX_META[i - 1];
+    const btn = document.createElement("button");
+    btn.className = "box";
+    btn.disabled = cards.length === 0;
+    btn.innerHTML =
+      '<div class="box-badge" style="background:' + meta.color + '">' + i + '</div>' +
+      '<div class="box-info"><div class="name">' + meta.name + '</div>' +
+      '<div class="desc">' + meta.desc + '</div></div>' +
+      '<div class="box-count">' + cards.length + '</div>';
+    btn.addEventListener("click", () => startTraining(cards, meta.name));
+    list.appendChild(btn);
+  }
+  $("trainAllBtn").disabled = CARDS.length === 0;
+}
+
+/* ===================== Training ===================== */
+let queue = [], current = null, sessionLabel = "", stats = { yes: 0, no: 0 };
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startTraining(cards, label) {
+  if (!cards.length) return;
+  queue = shuffle(cards);
+  sessionLabel = label;
+  stats = { yes: 0, no: 0 };
+  overviewEl.classList.add("hidden");
+  trainingEl.classList.add("active");
+  doneScreen.classList.remove("visible");
+  nextCard();
+}
+
+function nextCard() {
+  if (!queue.length) { finishSession(); return; }
+  current = queue.shift();
+  flipCard.classList.remove("flipped");
+  judgeBtns.classList.remove("visible");
+  flipCard.style.display = "";
+  renderCard(current);
+  updateProgressText();
+}
+
+function renderCard(card) {
+  $("qFront").textContent = card.question;
+  $("qBack").textContent = card.question;
+
+  const letters = "abcdefgh";
+  const front = $("optsFront"), back = $("optsBack");
+  front.innerHTML = ""; back.innerHTML = "";
+
+  if (Array.isArray(card.options) && card.options.length) {
+    card.options.forEach((opt, i) => {
+      const liF = document.createElement("li");
+      liF.textContent = letters[i] + ") " + opt;
+      front.appendChild(liF);
+      const liB = document.createElement("li");
+      liB.textContent = letters[i] + ") " + opt;
+      if (i === card.answer) liB.classList.add("correct");
+      back.appendChild(liB);
+    });
+  } else if (typeof card.answer === "string") {
+    const liB = document.createElement("li");
+    liB.classList.add("correct");
+    liB.textContent = card.answer;
+    back.appendChild(liB);
+  }
+
+  $("explanation").textContent = card.explanation || "";
+  $("explanation").style.display = card.explanation ? "" : "none";
+  $("verifyNote").textContent = ANSWERS_NEED_VERIFICATION
+    ? "Hinweis: Lösung von Claude bestimmt – bitte einmal verifizieren." : "";
+  $("cardMeta").textContent = "Karte #" + card.id + " · aktuell in Box " + progress[card.id];
+}
+
+function updateProgressText() {
+  const total = stats.yes + stats.no + queue.length + 1;
+  const pos = stats.yes + stats.no + 1;
+  $("progressText").textContent = sessionLabel + " · Karte " + pos + " / " + total;
+}
+
+flipCard.addEventListener("click", () => {
+  if (!flipCard.classList.contains("flipped")) {
+    flipCard.classList.add("flipped");
+    judgeBtns.classList.add("visible");
+  }
+});
+
+$("btnYes").addEventListener("click", () => { stats.yes++; promote(current); nextCard(); });
+$("btnNo").addEventListener("click", () => { stats.no++; demote(current); nextCard(); });
+
+function finishSession() {
+  flipCard.style.display = "none";
+  judgeBtns.classList.remove("visible");
+  $("progressText").textContent = sessionLabel;
+  $("cardMeta").textContent = "";
+  $("doneStats").textContent =
+    stats.yes + " gewusst · " + stats.no + " nicht gewusst";
+  doneScreen.classList.add("visible");
+}
+
+function backToOverview() {
+  trainingEl.classList.remove("active");
+  overviewEl.classList.remove("hidden");
+  doneScreen.classList.remove("visible");
+  flipCard.style.display = "";
+  renderOverview();
+}
+$("backBtn").addEventListener("click", backToOverview);
+$("doneBackBtn").addEventListener("click", backToOverview);
+
+$("trainAllBtn").addEventListener("click", () => startTraining(CARDS, "Alle Karten"));
+
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Gesamten Lernfortschritt zurücksetzen?")) {
+    for (const c of CARDS) progress[c.id] = 1;
+    saveProgress();
+    renderOverview();
+  }
+});
+
+renderOverview();
+</script>
+</body>
+</html>

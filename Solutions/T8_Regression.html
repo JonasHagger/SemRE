@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T8 Regression (slides still to come)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<main>
+<h1>T8 Regression (slides still to come): solutions</h1>
+<p class="lede">Solve the cards first. Tap a question to open its solution. Sources: T3-p21 = slide deck 3, slide 21; S = lecture summary; TUT = tutorial; Z8 = student summary for week 8. All answers were worked out by Claude, there is no official key.</p>
+<div class="toc"><a href="#EX55">EX55</a><a href="#EX56">EX56</a><a href="#EX57">EX57</a><a href="#EX58">EX58</a><a href="#EX59">EX59</a><a href="#EX60">EX60</a><a href="#EX61">EX61</a><a href="#EX62">EX62</a><a href="#EX63">EX63</a></div>
+<section id="EX55"><h2><small>EX55</small>Coefficient of determination R2: correct statement</h2><p class="src">Sources: Z8-p07, Z8-p08</p>
+<p class="bg">R2 is the share of the variance explained by the model. Adjusted R2 is never larger than R2. R2 = 1 means all residuals are 0. R2 = 0 means the regressors explain nothing (slopes 0).</p>
+<details><summary>#551 · SS 2024 Q6, WS 2024/25 Q8, SS 2025 Q15, WS 2025/26 Q13, SS 2026 Q6</summary>
+<p class="q"><b>Question:</b> Which of the following statements is correct?</p>
+<p class="ans">a) The coefficient of determination is the proportion of the variance explained by the regression model with respect to the total variance of the observations.</p>
+<p class="why"><b>Why:</b> R2 is the share of the price variance that the model explains [Z8-p07]</p>
+</details>
+</section>
+<section id="EX56"><h2><small>EX56</small>Log-log regression: interpret the coefficient of the size variable</h2><p class="src">Sources: Z8-p04</p>
+<div class="fo"><p>Log-log: change of y in % = β × change of x in %</p></div>
+<p class="bg">ln(y) and ln(x): the coefficient is an elasticity. A 1% increase in x changes y by β percent. Not euros, not per square meter, not β × 100.</p>
+<details><summary>#561 · SS 2024 Q7, SS 2026 Q11</summary>
+<p class="q"><b>Question:</b> When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1,000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 1.424 * ln(x2)</p>
+<p class="ans">d) Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 1.424 % on average.</p>
+<p class="why"><b>Why:</b> Log-log model: 1% more area changes the price by β percent [Z8-p04]</p>
+</details>
+<details><summary>#562 · WS 2024/25 Q11, WS 2025/26 Q17</summary>
+<p class="q"><b>Question:</b> When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1,000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 0.23 * ln(x2)</p>
+<p class="ans">d) Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 0.23 % on average.</p>
+<p class="why"><b>Why:</b> Log-log model: 1% more area changes the price by β percent [Z8-p04]</p>
+</details>
+<details><summary>#563 · WS 2023/24 Q8</summary>
+<p class="q"><b>Question:</b> When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 14.24 * ln(x2)</p>
+<p class="ans">e) Keeping the presence of a school within a 500-meter radius constant, 1% increase in square meter will increase the price of the flat by 14.24 % on average.</p>
+<p class="why"><b>Why:</b> Log-log model: 1% more area changes the price by β percent [Z8-p04]</p>
+</details>
+<details><summary>#564 · SS 2025 Q17</summary>
+<p class="q"><b>Question:</b> Consider the following log-linear regression model, where is x₁ a binary variable indicating whether a park is located within 500 meters (1 = yes, 0 = no), x₂ is the total floor area of the flat in square meters, and y represents the price of a flat in 1,000 EUR. Which is the correct interpretation of the following regression? ln(y_hat) = 15.90 + 0.028 * x1 + 1.315 * ln(x2)</p>
+<p class="ans">a) A 1% increase in floor area is associated with a 1.315% increase in the flat&#x27;s price on average</p>
+<p class="why"><b>Why:</b> Log-log model: 1% more area changes the price by β percent [Z8-p04]</p>
+</details>
+</section>
+<section id="EX57"><h2><small>EX57</small>Regression with ln(y): interpret a yes/no variable</h2><p class="src">Sources: Z8-p04</p>
+<div class="fo"><p>Log-level: change of y in % = 100 × β × change of x</p></div>
+<p class="bg">ln(y) with a 0/1 variable: presence changes y by about β × 100 percent (0.034 -&gt; 3.4%).</p>
+<details><summary>#571 · WS 2023/24 Q9</summary>
+<p class="q"><b>Question:</b> When x₁ represents the availability of a school within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in 1,000 EUR, which is the correct interpretation of the following regression? ln(y_hat) = 16.73 + 0.034 * x1 + 14.24 * ln(x2)</p>
+<p class="ans">d) Keeping the square footage constant, the presence of a school within a 500-meter radius will increase the price of the flat by 3.4% on average</p>
+<p class="why"><b>Why:</b> x1 is not logged, so the effect is 100 × β percent = 3.4% [Z8-p04]</p>
+</details>
+</section>
+<section id="EX58"><h2><small>EX58</small>Log-level regression: interpret a count variable</h2><p class="src">Sources: Z8-p04</p>
+<div class="fo"><p>Log-level: change of y in % = 100 × β × change of x</p></div>
+<p class="bg">ln(y) with x in units: one more unit changes ln(y) by β, so y changes by about β × 100 percent. The approximation is good only for small β.</p>
+<details><summary>#581 · SS 2026 Q8</summary>
+<p class="q"><b>Question:</b> When x1 represents the number of bedrooms, x2 represents the presence of a park within 300 meters (1 = yes, 0 = no), and y represents the price of a house in EUR, which is the correct interpretation of the following regression? ln(y_hat) = 11.20 + 0.085 * x1 + 0.150 * x2</p>
+<p class="ans">a) Keeping the presence of a park constant, one additional bedroom increases the house price by 8.50 % on average.</p>
+<p class="why"><b>Why:</b> Log-level model: one more bedroom changes the price by 100 × β percent [Z8-p04]</p>
+</details>
+<details><summary>#582 · SS 2025 Q18</summary>
+<p class="q"><b>Question:</b> Given ln(y_hat) = 10.50 + 0.8x, where x is the number of bathrooms and y is price. Which is the correct interpretation of the regression?</p>
+<p class="ans">d) Each additional bathroom increases the log of price by 0.8 units</p>
+<p class="why"><b>Why:</b> Beta is the exact change in ln(price); the 100 × β rule is only rough here [Z8-p04]</p>
+<p class="ck"><b>Check:</b> By the rule 100 × β, b (80%) could be the intended answer. Ask in the Q&amp;A.</p>
+</details>
+</section>
+<section id="EX59"><h2><small>EX59</small>Calculate a price or rent from a regression with ln(y)</h2><p class="src">Sources: Z8-p04</p>
+<div class="fo"><p>y = e<sup>right side of the equation</sup></p></div>
+<p class="bg">Insert the values, then take e^(...) of the result. A distance variable of the type 'within 500 m' is 1 if the distance is below 0.5 km, otherwise 0. log in the output means natural logarithm.</p>
+<details><summary>#591 · SS 2024 Q8, WS 2024/25 Q12, WS 2025/26 Q18, SS 2026 Q12</summary>
+<p class="q"><b>Question:</b> When x₁ represents the availability of a restaurant within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in EUR, what is the price of a 116 m² flat that is 0.35 km away from the next restaurant based on the following regression? Indicate the correct answer. ln(y_hat) = 8.91 + 0.187 * x1 + 1.234 * ln(x2)</p>
+<p class="ans">d) € 3,150,054</p>
+<ol><li>0.35 km is within 500 m, so x1 = 1</li><li>ln(price) = 8.91 + 0.187 × 1 + 1.234 × ln(116) = 14.962930</li><li>Price = e<sup>14.962930</sup> = 3,150,054 EUR</li></ol>
+<p class="why"><b>Why:</b> 0.35 km is within 500 m, so x1 = 1; then price = e<sup>result</sup> [Z8-p04 for the model]</p>
+</details>
+<details><summary>#592 · WS 2023/24 Q10</summary>
+<p class="q"><b>Question:</b> When x₁ represents the availability of a restaurant within a 500-meter radius, x₂ represents the square footage, and y represents the price of a flat in EUR, what is the price of a 78m² flat that is 1.15 km away from the next restaurant based on the following regression? Indicate the correct answer. ln(y_hat) = 8.91 + 0.187 * x1 + 1.234 * ln(x2)</p>
+<p class="ans">b) € 1,601,064</p>
+<ol><li>1.15 km is not within 500 m, so x1 = 0</li><li>ln(price) = 8.91 + 1.234 × ln(78) = 14.286179</li><li>Price = e<sup>14.286179</sup> = 1,601,064 EUR</li></ol>
+<p class="why"><b>Why:</b> 1.15 km is not within 500 m, so x1 = 0; then price = e<sup>result</sup> [Z8-p04 for the model]</p>
+</details>
+<details><summary>#593 · SS 2022 Q11</summary>
+<p class="q"><b>Question:</b> Regression output for Munich: nm = net rent in EUR, wfl = living area in m2, dependent variable log(nm). const 2.91901 (std. error 0.0578158, t-ratio 50.49, p-value &lt;0.0001), log(wfl) 0.862307 (std. error 0.0136683, t-ratio 63.09, p-value &lt;0.0001), R-squared 0.565107, adjusted R-squared 0.564965. Calculate the net rent for an apartment with a living area of 100 m2!</p>
+<p class="ans">d) 982.48 EUR</p>
+<ol><li>ln(rent) = 2.91901 + 0.862307 × ln(100) = 6.890080</li><li>Rent = e<sup>6.890080</sup> = 982.48 EUR</li></ol>
+<p class="why"><b>Why:</b> The model gives ln(rent), so rent = e<sup>result</sup> [Z8-p04 for the model]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>89.15 EUR: the area is not logged, and e<sup>...</sup> is missing</li><li>6.89 EUR: this is ln(rent); the last step e<sup>...</sup> is missing</li><li>103.92 EUR: log is read as the logarithm to base 10</li></ul></div>
+</details>
+</section>
+<section id="EX60"><h2><small>EX60</small>Log-log regression: effect of changing the unit of x</h2><p class="src">Sources: Z8-p04</p>
+<p class="bg">ln(c*x) = ln(c) + ln(x): a new unit only shifts the constant. The elasticity β1 stays the same.</p>
+<details><summary>#601 · SS 2025 Q19</summary>
+<p class="q"><b>Question:</b> In the model ln(y) = 4.2 + 0.25 * ln(x), y is the income in euros and x is weakly working hours. If hours change from weakly to monthly, what happens to the interpretation of beta₁?</p>
+<p class="ans">b) It stays the same.</p>
+<p class="why"><b>Why:</b> A new unit only shifts the constant; the percent effect β stays the same [Z8-p04]</p>
+</details>
+</section>
+<section id="EX61"><h2><small>EX61</small>Hypothesis test: t-statistic and p-value</h2><p class="src">Sources: Z8-p06, Z8-p07</p>
+<p class="bg">Reject H0 (coefficient = 0) if |t| is LARGER than the critical value (1.96 at 5%) or if the p-value is SMALLER than the significance level. Not rejecting H0 is no proof that there is no influence.</p>
+<details><summary>#611 · SS 2026 Q7</summary>
+<p class="q"><b>Question:</b> Which of the following statements is correct?</p>
+<p class="ans">a) If the absolute value of the t-statistic of a coefficient is larger than the critical value, the null hypothesis that the coefficient equals zero can be rejected.</p>
+<p class="why"><b>Why:</b> |t| above the critical value (1.96 at 5%) means H0 (β = 0) is rejected [Z8-p06, Z8-p07]</p>
+</details>
+</section>
+<section id="EX62"><h2><small>EX62</small>Multicollinearity</h2><p class="src">Sources: no source in the course folder</p>
+<p class="bg">High multicollinearity inflates standard errors, but OLS stays unbiased. Under perfect multicollinearity X'X cannot be inverted. A high R2 is no sign against multicollinearity.</p>
+<details><summary>#621 · SS 2026 Q9</summary>
+<p class="q"><b>Question:</b> Which of the following statements about multicollinearity is correct?</p>
+<p class="ans">a) High (but not perfect) multicollinearity inflates the standard errors of the affected coefficients, making the estimates less precise.</p>
+<p class="why"><b>Why:</b> Related variables inflate standard errors, but OLS stays unbiased [no course source]</p>
+</details>
+</section>
+<section id="EX63"><h2><small>EX63</small>Heteroskedasticity</h2><p class="src">Sources: no source in the course folder</p>
+<p class="bg">The error variance is NOT constant. OLS coefficients stay unbiased, but standard errors are wrong. Robust standard errors change only the standard errors. H0 of Breusch-Pagan and White is HOMOskedasticity.</p>
+<details><summary>#631 · SS 2026 Q10</summary>
+<p class="q"><b>Question:</b> Which of the following statements about heteroskedasticity is correct?</p>
+<p class="ans">a) Under heteroskedasticity the OLS coefficient estimates remain unbiased, but their standard errors are no longer estimated correctly.</p>
+<p class="why"><b>Why:</b> Unequal error variance distorts standard errors, not the coefficients [no course source]</p>
+</details>
+</section>
+</main>
+</body>
+</html>

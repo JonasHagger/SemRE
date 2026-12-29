@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T4 Risk, return, CAPM</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div data-home-link style="padding:10px 14px 0;"><a href="../index.html" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:-apple-system,sans-serif;">&larr; Start</a></div>
+<main>
+<h1>T4 Risk, return, CAPM: solutions</h1>
+<p class="lede">Solve the cards first. Tap a question to open its solution. Sources: T3-p21 = slide deck 3, slide 21; S = lecture summary; TUT = tutorial; Z8 = student summary for week 8. All answers were worked out by Claude, there is no official key.</p>
+<div class="toc"><a href="#EX35">EX35</a><a href="#EX36">EX36</a><a href="#EX37">EX37</a><a href="#EX38">EX38</a><a href="#EX39">EX39</a><a href="#EX40">EX40</a><a href="#EX41">EX41</a><a href="#EX42">EX42</a></div>
+<section id="EX35"><h2><small>EX35</small>Variance of historic returns</h2><p class="src">Sources: T4-p12, T4-p15, S4-p01</p>
+<div class="fo"><p>VAR = <span class="fr"><span>sum of (R<sub>t</sub> − mean)<sup>2</sup></span><span>T − 1</span></span></p></div>
+<p class="bg">Mean = 12. Squared deviations 4 + 64 + 4 + 484 + 324 = 880. Divide by T − 1 = 4, because the returns are historic data: 220. Trap: dividing by 5 gives 176.</p>
+<details><summary>#351 · SS 2023 Q6, SS 2025 Q8, WS 2025/26 Q11</summary>
+<p class="q"><b>Question:</b> Choose the correct Variance of the given returns. Periods 1 to 5: 10, 20, 10, -10, 30.</p>
+<p class="ans">a) Variance = 220</p>
+<ol><li>Mean = <span class="fr"><span>10 + 20 + 10 − 10 + 30</span><span>5</span></span> = 12</li><li>Squared deviations: 4 + 64 + 4 + 484 + 324 = 880</li><li>Variance = <span class="fr"><span>880</span><span>5 − 1</span></span> = 220</li></ol>
+<p class="why"><b>Why:</b> Historic returns: divide the squared deviations by T − 1, so 880 / 4 = 220 [T4-p12]</p>
+</details>
+</section>
+<section id="EX36"><h2><small>EX36</small>CAPM: name the five components of the Sharpe-Lintner equation</h2><p class="src">Sources: T4-p25, T4-p23, T4-p22</p>
+<div class="fo"><p>R<sub>i</sub> = rf + β × (E[Rm] − rf) + ε</p></div>
+<p class="bg">The equation splits the return into time value of money, compensated market risk and unsystematic rest.</p>
+<details><summary>#361 · SS 2022 Q5, SS 2023 Q7, WS 2024/25 Q9</summary>
+<p class="q"><b>Question:</b> The Sharpe-Lintner Capital Asset Pricing Model implies: R_i,t = r_f + beta_i * (E[R_m,t] - r_f) + epsilon_i,t. Please specify the following components: a) R_i,t; b) r_f; c) E[R_m,t] - r_f; d) beta_i * (E[R_m,t] - r_f); e) epsilon_i,t.</p>
+<p class="ans">d) a) total return of asset i; b) risk-free rate; c) market risk premium; d) systematic component (risk premium of the asset); e) unsystematic component (firm-specific risk)</p>
+<p class="why"><b>Why:</b> CAPM: time value of money + reward for market risk + firm-specific rest [T4-p25, T4-p22]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>a) total return of asset i; b) risk-free rate; c) market risk premium; d) unsystematic component (firm-specific risk); e) systematic component (risk premium of the asset): systematic and unsystematic component are swapped</li><li>a) total return of asset i; b) risk-free rate; c) expected return of the market portfolio; d) systematic component (risk premium of the asset); e) unsystematic component (firm-specific risk): the risk-free rate is not subtracted in c</li><li>a) total return of asset i; b) risk-free rate; c) systematic component (risk premium of the asset); d) market risk premium; e) unsystematic component (firm-specific risk): market risk premium and the asset's own risk premium are swapped</li></ul></div>
+</details>
+</section>
+<section id="EX37"><h2><small>EX37</small>Slope of the security market line</h2><p class="src">Sources: T4-p34, S4-p02</p>
+<p class="bg">The SML plots expected return against β; it starts at the risk-free rate, and its slope is the market risk premium.</p>
+<details><summary>#371 · SS 2023 Q8, SS 2025 Q11</summary>
+<p class="q"><b>Question:</b> Security Market Line: The slope of the security market line is equal to…</p>
+<p class="ans">d) …the market risk premium.</p>
+<p class="why"><b>Why:</b> The SML starts at the risk-free rate; its slope is the market risk premium [T4-p34]</p>
+</details>
+</section>
+<section id="EX38"><h2><small>EX38</small>Is systematic risk diversifiable?</h2><p class="src">Sources: T4-p17, S4-p02, T4-p19</p>
+<p class="bg">Systematic (market) risk affects all firms and cannot be diversified. Only firm-specific risk can.</p>
+<details><summary>#381 · SS 2023 Q12, SS 2025 Q14</summary>
+<p class="q"><b>Question:</b> Systematic Risk is diversifiable. Is that statement correct?</p>
+<p class="ans">b) No, the statement is always wrong.</p>
+<p class="why"><b>Why:</b> Only firm-specific risk can be diversified; systematic risk remains [T4-p17]</p>
+</details>
+<details><summary>#382 · SS 2022 Q12, WS 2025/26 Q14</summary>
+<p class="q"><b>Question:</b> Systematic Risk is diversifiable. Is that statement correct?</p>
+<p class="ans">b) No, the statement is not correct.</p>
+<p class="why"><b>Why:</b> Only firm-specific risk can be diversified; systematic risk remains [T4-p17]</p>
+</details>
+</section>
+<section id="EX39"><h2><small>EX39</small>CAPM graph when the risk-free rate equals the market return</h2><p class="src">Sources: T4-p34, T4-p21</p>
+<svg viewBox="0 0 340 200" role="img" aria-label="Expected return against beta: flat line at 6 percent" style="max-width:340px;width:100%">
+<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M50 20V165H320"/></g><path d="M50 95H315" stroke="#0F6E56" stroke-width="3"/>
+<g font-size="13" fill="currentColor"><text x="22" y="99">6%</text><text x="56" y="16">expected return</text><text x="320" y="185" text-anchor="end">beta</text><text x="300" y="86" fill="#0F6E56" text-anchor="end">rf = E[Rm] = 6%, slope 0</text></g></svg>
+<p class="bg">The market risk premium is 6% − 6% = 0, so the expected return is 6% for every β: a horizontal line at 6%.</p>
+<details><summary>#391 · SS 2023 Q13, WS 2024/25 Q10, SS 2025 Q16, WS 2025/26 Q15</summary>
+<p class="q"><b>Question:</b> On the basis of the capital asset pricing model: The treasury bill rate is 6% and the expected return on the market portfolio is 6%. Which of the given graphs shows how the expected return varies with beta? (vertical axis: expected return in %, horizontal axis: beta)</p>
+<p class="ans">c) horizontal line at 6%</p>
+<ol><li>E[R] = 6% + β × (6% − 6%) = 6% for every β</li></ol>
+<p class="why"><b>Why:</b> Market risk premium = 6% − 6% = 0, so β has no effect on the return [T4-p21, T4-p34]</p>
+</details>
+</section>
+<section id="EX40"><h2><small>EX40</small>CAPM calculation: required return or market return</h2><p class="src">Sources: T4-p21, T4-p32, T4-p31, T4-p33, TUT2:P3</p>
+<div class="fo"><p>E[R] = rf + β × (E[Rm] − rf)</p><p>E[Rm] = rf + <span class="fr"><span>E(R) − rf</span><span>β</span></span></p></div>
+<p class="bg">E[R] = r_f + β × (E[Rm] − r_f). For the market return solve: E[Rm] = r_f + (E[R] − r_f)/β. If the offered return is below the required return, NPV is negative.</p>
+<details><summary>#401 · WS 2023/24 Q13</summary>
+<p class="q"><b>Question:</b> The current Treasury bill rate is 3%, and the expected return on the market portfolio is 12%. What is the required return on an investment that has three times the systematic risk relative to the market?</p>
+<p class="ans">a) 30%</p>
+<ol><li>Three times the systematic risk: β = 3</li><li>E[R] = 3% + 3 × (12% − 3%) = 30%</li></ol>
+<p class="why"><b>Why:</b> Three times the systematic risk means β = 3: 3% + 3 × (12% − 3%) [T4-p21]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>39%: β is multiplied by the full market return, and the risk-free rate is added</li><li>27%: the risk-free rate is not added</li><li>36%: β is multiplied by the full market return</li></ul></div>
+</details>
+<details><summary>#402 · WS 2025/26 Q12</summary>
+<p class="q"><b>Question:</b> Taking the capital asset pricing model (CAPM) as a basis, which of the following statements is correct, if: The risk free rate is 2%, the expected return on the individual asset is 18.2%, and the beta is 2.7.</p>
+<p class="ans">b) The expected return of the market portfolio is 8%.</p>
+<ol><li>18.2% = 2% + 2.7 × (E[Rm] − 2%)</li><li>E[Rm] = 2% + <span class="fr"><span>18.2% − 2%</span><span>2.7</span></span> = 8%</li></ol>
+<p class="why"><b>Why:</b> CAPM solved for the market return: 2% + (18.2% − 2%) / 2.7 [T4-p21]</p>
+</details>
+<details><summary>#403 · SS 2022 Q1</summary>
+<p class="q"><b>Question:</b> Taking the capital asset pricing model (CAPM) as a basis, which of the following statements is correct, if: The risk free rate is 4%, the expected return on the market portfolio is 12%, and the beta is 0.7.</p>
+<p class="ans">b) The opportunity costs of capital of this kind of project are 9.6%.</p>
+<ol><li>E[R] = 4% + 0.7 × (12% − 4%) = 9.6%</li></ol>
+<p class="why"><b>Why:</b> Opportunity cost of capital = CAPM return: 4% + 0.7 × (12% − 4%) [T4-p33]</p>
+</details>
+<details><summary>#404 · SS 2021 Q8</summary>
+<p class="q"><b>Question:</b> Which of the following statement is correct if: The risk free rate is 5%, and the expected return on the market portfolio is 12%. Based on capital asset pricing model, an investment with a beta of 0.8 offers an expected return of 9.8%.</p>
+<p class="ans">c) The opportunity costs of cost of this kind of project are 10.6%.</p>
+<ol><li>E[R] = 5% + 0.8 × (12% − 5%) = 10.6%</li><li>The offered 9.8% is below 10.6%, so the NPV is negative</li></ol>
+<p class="why"><b>Why:</b> Opportunity cost of capital = CAPM return: 5% + 0.8 × (12% − 5%) [T4-p33, T4-p32]</p>
+</details>
+</section>
+<section id="EX41"><h2><small>EX41</small>Risk premium from required return and risk-free rate</h2><p class="src">Sources: T4-p23, T4-p38, S4-p04</p>
+<div class="fo"><p>Risk premium = r − rf</p></div>
+<p class="bg">Risk premium = required return − risk-free rate.</p>
+<details><summary>#411 · SS 2024 Q11, WS 2024/25 Q20, WS 2025/26 Q26, SS 2026 Q15</summary>
+<p class="q"><b>Question:</b> Your investment has a required return of 8% with a risk-free rate of 2%. What is the Risk Premium of your investment?</p>
+<p class="ans">c) 6%</p>
+<ol><li>Risk premium = 8% − 2% = 6%</li></ol>
+<p class="why"><b>Why:</b> Risk premium = required return − risk-free rate [T4-p23, T4-p38]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>4%: the two rates are divided</li><li>5%: this is the average of the two rates</li><li>10%: the risk-free rate is added instead of subtracted</li></ul></div>
+</details>
+</section>
+<section id="EX42"><h2><small>EX42</small>Scenario probabilities: expected appreciation return and standard deviation</h2><p class="src">Sources: T4-p08, T4-p09, T4-p06, TUT2:P7</p>
+<div class="fo"><p>R = <span class="fr"><span>new value − price</span><span>price</span></span></p><p>Mean = sum of P × R</p><p>VAR = sum of P × (R − mean)<sup>2</sup></p><p>SD = root of VAR</p></div>
+<p class="bg">Turn each value into an appreciation return (value − price)/price. Expected return = sum of probability × return. Variance = sum of probability × (return − expected return)^2, with probabilities and NOT 1/(T-1). Standard deviation = square root. Trap: 'doubles' means a return of +100%, not 200%.</p>
+<details><summary>#421 · SS 2022 Q19, SS 2023 Q14, SS 2025 Q20, SS 2025 Q21</summary>
+<p class="q"><b>Case:</b> Tired Old Firemen&#x27;s Pension Fund may buy a property for 4,100,000 EUR. Value in one year: 25% chance (optimistic, upside) 5,000,000; 25% chance (pessimistic, downside) 3,750,000; 50% chance (most likely) 4,100,000.</p>
+<p class="q"><b>Question:</b> Calculate the expected appreciation return and the standard deviation of the possible appreciation return.</p>
+<p class="ans">b) mean 3.35%; SD 11.29%</p>
+<ol><li>Returns: <span class="fr"><span>5,000,000 − 4,100,000</span><span>4,100,000</span></span> = +21.95%; <span class="fr"><span>3,750,000 − 4,100,000</span><span>4,100,000</span></span> = −8.54%; 0%</li><li>Mean = 25% × 21.95% + 25% × (−8.54%) + 50% × 0% = 3.35%</li><li>Variance = 0.25 × (0.2195 − 0.0335)<sup>2</sup> + 0.25 × (−0.0854 − 0.0335)<sup>2</sup> + 0.50 × (0 − 0.0335)<sup>2</sup> = 0.012744</li><li>SD = root of the variance = 11.29%</li></ol>
+<p class="why"><b>Why:</b> Mean = sum of P × return; SD = root of sum of P × (return − mean)<sup>2</sup> [T4-p08, T4-p06]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>mean 3.35%; SD 1.27%: the variance is given; the square root is missing</li><li>mean 4.47%; SD 15.73%: the three scenarios get equal weights and T − 1 is used</li><li>mean 6.71%; SD 15.24%: the most likely scenario is left out</li></ul></div>
+</details>
+<details><summary>#422 · SS 2024 Q12, SS 2026 Q16</summary>
+<p class="q"><b>Question:</b> The MUC Real Estate Fund owns a property for which they just received an offer of €5,000,000. Due to the volatility of the market, they are not sure if they should sell the property now or hold it for three more years. To decide what to do, they established three different scenarios: There is a 20% chance that the property will double its value. There is also a 10% chance that the property will lose half of its value. The third scenario is a capital preservation. Calculate the standard deviation of the possible appreciation return.</p>
+<p class="ans">d) 45.00%</p>
+<ol><li>Returns: +100% (20%), −50% (10%), 0% (70%)</li><li>Mean = 20% × 100% + 10% × (−50%) + 70% × 0% = 15%</li><li>Variance = 0.2 × (1 − 0.15)<sup>2</sup> + 0.1 × (−0.5 − 0.15)<sup>2</sup> + 0.7 × (0 − 0.15)<sup>2</sup> = 0.2025</li><li>SD = root of 0.2025 = 45.00%</li></ol>
+<p class="why"><b>Why:</b> SD = root of the weighted squared deviations from 15%; doubling = +100% [T4-p08, T4-p06]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>76.38%: the three scenarios get equal weights and T − 1 is used</li><li>20.25%: this is the variance; the square root is missing</li><li>47.43%: the mean of 15% is not subtracted</li></ul></div>
+</details>
+<details><summary>#423 · WS 2024/25 Q16, WS 2025/26 Q22</summary>
+<p class="q"><b>Question:</b> The MUC Real Estate Fund owns a property for which they just received an offer of €5,000,000. Due to the volatility of the market, they are not sure if they should sell the property now or hold it for three more years. To decide what to do, they established three different scenarios: There is a 20% chance that the property will double its value. There is also a 10% chance that the property will lose half of its value. The third scenario is a capital preservation. Calculate the expected value of the appreciation return.</p>
+<p class="ans">a) 15.00%</p>
+<ol><li>Returns: +100% (20%), −50% (10%), 0% (70%)</li><li>Mean = 20% × 100% + 10% × (−50%) + 70% × 0% = 15%</li></ol>
+<p class="why"><b>Why:</b> Sum of probability × return; doubling = +100%, halving = −50% [T4-p08, T4-p06]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>25.00%: the loss is added instead of subtracted</li><li>16.67%: the three scenarios get equal weights</li><li>35.00%: doubling is counted as +200% instead of +100%</li></ul></div>
+</details>
+<details><summary>#424 · WS 2023/24 Q14</summary>
+<p class="q"><b>Question:</b> The MUC Real Estate Fund owns a property for which they just received an offer of €5,000,000. Due to the current volatility of the market, they are not sure if they should sell the property now or hold it for one more year. To decide what to do, they established three different scenarios: There is a 15% chance that the property will appreciate by 30%. There is a 60% chance that the property will still be worth €5,000,000. And there is a 25% chance that the property will lose 10% of its value. Calculate the standard deviation of the possible appreciation return.</p>
+<p class="ans">b) 12.49%</p>
+<ol><li>Mean = 15% × 30% + 60% × 0% + 25% × (−10%) = 2%</li><li>Variance = 0.15 × 0.28<sup>2</sup> + 0.60 × 0.02<sup>2</sup> + 0.25 × 0.12<sup>2</sup> = 0.0156</li><li>SD = root of 0.0156 = 12.49%</li></ol>
+<p class="why"><b>Why:</b> SD = root of the probability-weighted squared deviations from the mean 2% [T4-p08]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>1.56%: this is the variance; the square root is missing</li><li>8.40%: the deviations are averaged without squaring them</li><li>20.82%: the three scenarios get equal weights and T − 1 is used</li></ul></div>
+</details>
+<details><summary>#425 · SS 2021 Q10</summary>
+<p class="q"><b>Case:</b> Tired Old Firemen&#x27;s Pension Fund may buy a property for 5,000,000 EUR. Value in one year: 25% chance 6,000,000; 25% chance 3,750,000; 50% chance 5,200,000.</p>
+<p class="q"><b>Question:</b> Compute the expected appreciation return.</p>
+<p class="ans">b) 0.75%</p>
+<ol><li>Returns: <span class="fr"><span>6.0 − 5.0</span><span>5.0</span></span> = +20%; <span class="fr"><span>3.75 − 5.0</span><span>5.0</span></span> = −25%; <span class="fr"><span>5.2 − 5.0</span><span>5.0</span></span> = +4%</li><li>Mean = 25% × 20% + 25% × (−25%) + 50% × 4% = 0.75%</li></ol>
+<p class="why"><b>Why:</b> Sum of probability × return; return = change in value / price [T4-p08, T4-p06]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>13.25%: the loss is added instead of subtracted</li><li>-1.25%: the most likely scenario is left out</li><li>-0.33%: the three scenarios get equal weights</li></ul></div>
+</details>
+<details><summary>#426 · SS 2021 Q11</summary>
+<p class="q"><b>Case:</b> Tired Old Firemen&#x27;s Pension Fund may buy a property for 5,000,000 EUR. Value in one year: 25% chance 6,000,000; 25% chance 3,750,000; 50% chance 5,200,000.</p>
+<p class="q"><b>Question:</b> Suppose the expected appreciation return is 0.6%. Compute the standard deviation of the possible appreciation return.</p>
+<p class="ans">b) 16.24%</p>
+<ol><li>Deviations from 0.6%: 19.4%, −25.6%, 3.4%</li><li>Variance = 0.25 × 0.194<sup>2</sup> + 0.25 × 0.256<sup>2</sup> + 0.50 × 0.034<sup>2</sup> = 0.026371</li><li>SD = root of 0.026371 = 16.24%</li></ol>
+<p class="why"><b>Why:</b> SD = root of the probability-weighted squared deviations from the given 0.6% [T4-p08]</p>
+<div class="mi"><b>Typical mistakes</b><ul><li>2.64%: this is the variance; the square root is missing</li><li>12.95%: the deviations are averaged without squaring them</li><li>22.84%: the three scenarios get equal weights and T − 1 is used</li></ul></div>
+</details>
+</section>
+</main>
+</body>
+</html>
